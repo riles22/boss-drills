@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rL10M5Jd5FeZeAX1d2HTFd7DGqDIErEJt8HNG08jsm8='; style-src 'sha256-LC+Mm/5V5r3aQ7I6Z8Flx5qORDn43WUn2i3dIiKQz/U='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvbFYKDgOQ0MUuQF6F12xrarVnElmdsKxLZ4XrxteYo='; style-src 'sha256-XsjQ5J/n7WqrToW8YZu59ZdtnEc3w/RoCNPyo7unID0='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Short practice drills for World of Warcraft raid bosses, one mechanic at a time. Play them in your browser, with nothing to install.">
 <meta property="og:type" content="website">
@@ -393,6 +393,25 @@ button:hover,
   --size: min(100vw - 28rem, 100vh - 15.25rem, 56rem);
 }
 
+.floor {
+  position: relative;
+}
+
+/* In the corner, where a round room has no floor. */
+.sound {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.15rem 0.5rem 0.2rem;
+  border: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+.sound:hover {
+  color: var(--cream);
+}
+
 .room {
   display: block;
   width: 100%;
@@ -720,6 +739,11 @@ thead th {
     min-width: 0;
   }
 
+  /* That picture is too small to have a button in its corner. */
+  [data-state='brief'] .sound {
+    left: max(50% - 50vw + 1rem, -6.5rem);
+  }
+
   /* Next to it is the button that stops a run. */
   :is([data-state='play'], [data-state='failed']) .cast {
     width: min(100% - 6rem, 24rem);
@@ -872,6 +896,10 @@ thead th {
     --size: min(60svh, 100vw - 20rem);
   }
 
+  .drill[data-state='brief'] .sound {
+    left: 0;
+  }
+
   .drill[data-state='demo'] {
     --size: min(100svh - 8.5rem, 100vw - 20rem);
   }
@@ -887,7 +915,7 @@ thead th {
     gap: 0 1rem;
   }
 
-  [data-state='play'] .room {
+  [data-state='play'] .floor {
     grid-area: room;
   }
 
@@ -943,7 +971,7 @@ thead th {
 <main></main>
 <noscript><p>These drills need JavaScript to run.</p></noscript>
 <footer>
-<p>Made by <b>riles22</b> &nbsp;·&nbsp; Boss Drills &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; Version 97878d</p>
+<p>Made by <b>riles22</b> &nbsp;·&nbsp; Boss Drills &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; Version afcf8d</p>
 <p>Your progress stays in this browser. The page sends nothing anywhere.</p>
 <p>World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. This is a fan-made site, not affiliated with or endorsed by Blizzard Entertainment.</p>
 </footer>
@@ -1130,6 +1158,8 @@ class World {
     /** Health a second that comes back once nothing has hurt you for two seconds. */
     this.heals = 8;
     this.hurtAt = -99;
+    /** When something last hurt you that you could have avoided, and how much it took. */
+    this.blow = { at: -99, amount: 0 };
     this.hits = 0;
 
     this.cast = null;
@@ -1281,6 +1311,7 @@ class World {
     if (this.result) return;
     this.hp -= amount;
     this.hurtAt = this.t;
+    this.blow = { at: this.t, amount };
     if (this.hp <= 0) {
       this.hp = 0;
       this.fail(reason, data);
@@ -2396,7 +2427,7 @@ class Hunter {
   }
 
   kick(w, who) {
-    this.kickedAt = w.t;
+    Object.assign(this, { kickedAt: w.t, kickedBy: who });
     if (this.state === 'dark') {
       this.cast = null;
       this.rest = 3;
@@ -9044,6 +9075,7 @@ function* quake(w, { yours }) {
   // An ally who has him steps to the inner side of him already.
   if (!yours) w.send(facts.holder, polar(boss.r + 2.6, angleTo(boss, MIDDLE), boss), 0.3);
   yield STOMPS;
+  boss.bash = w.t;
   Object.assign(facts, { rooted: false, stomping: false });
   const at = { x: boss.x, y: boss.y };
   w.sting(10);
@@ -22886,7 +22918,7 @@ const NAME = 'Boss Drills';
 const MAKER = 'riles22';
 
 /** Filled in by `build.mjs`: six letters and digits that change whenever a drill, a text on the page or its look does. */
-const VERSION = '97878d';
+const VERSION = 'afcf8d';
 return { NAME, MAKER, VERSION };
 })();
 
@@ -22990,7 +23022,7 @@ function about(id) {
     p("Xal'atath, the last boss of The Worldcore, was never open for testing. So there is nothing about her here."),
     p('No raider has checked these drills against the finished fights yet. If something is not right, press "Copy report" after a try, say what is wrong at the end of the text, and send it to whoever gave you the link. If they do not make the page, ask them to pass it on.'),
     p('A report says which drill, difficulty, role and layout you played, how that try ended, and which browser and window size you have. It does not say who you are.'),
-    p('All drawings were made for this page.'),
+    p('All drawings and sounds were made for this page. The sounds are not the ones in the game, and everything you hear is on the screen as well.'),
   );
   return { node, title: 'About these drills' };
 }
@@ -23079,8 +23111,361 @@ function picture(boss, drill, show) {
 return { picture };
 })();
 
-// src/paint/brush.js
+// src/sound/voices.js
 const m99 = (() => {
+
+// How everything sounds. Each voice is made of a few tones and some noise, right when it is heard, so there is no
+// file to load, and nothing in it is from the game or from anybody else.
+
+/**
+ * The layers of each voice. A `wave` goes `from` one pitch `to` another, and `noise` does the same with the filter
+ * that it goes through. `for` is how many seconds a layer lasts, `at` when it begins, `rise` how long it takes to get
+ * loud, and `cut` takes away what is higher than that. `level` is how loud the whole voice is. `when` says what it is
+ * for, on the page that plays them all.
+ */
+const VOICES = {
+  count: {
+    when: 'The countdown before a run',
+    level: 0.45,
+    layers: [{ wave: 'sine', from: 587, for: 0.12, gain: 1 }],
+  },
+  go: {
+    when: 'The run begins',
+    level: 0.37,
+    layers: [{ wave: 'sine', from: 880, for: 0.28, gain: 1 }],
+  },
+  cast: {
+    when: 'The boss begins to cast something',
+    level: 0.37,
+    layers: [
+      { wave: 'sawtooth', from: 110, to: 147, for: 0.55, gain: 0.6, rise: 0.09, cut: 900 },
+      { wave: 'triangle', from: 220, to: 294, for: 0.55, gain: 0.6, rise: 0.09 },
+    ],
+  },
+  mark: {
+    when: 'Something shows up on somebody else, or on the floor',
+    level: 0.24,
+    layers: [{ wave: 'sine', from: 988, to: 932, for: 0.09, gain: 1 }],
+  },
+  yours: {
+    when: 'Something is on you, or it is your turn',
+    level: 0.73,
+    layers: [
+      { wave: 'triangle', from: 740, for: 0.15, gain: 1 },
+      { wave: 'triangle', from: 1109, for: 0.3, at: 0.12, gain: 1 },
+    ],
+  },
+  boom: {
+    when: 'Something lands or goes off',
+    level: 0.41,
+    layers: [
+      { noise: 'lowpass', from: 2400, to: 140, for: 0.5, gain: 1.2 },
+      { wave: 'sine', from: 120, to: 42, for: 0.5, gain: 0.9 },
+    ],
+  },
+  land: {
+    when: 'Something comes down and stays there',
+    level: 0.39,
+    layers: [
+      { noise: 'lowpass', from: 2200, to: 200, for: 0.2, gain: 1 },
+      { wave: 'sine', from: 170, to: 75, for: 0.22, gain: 0.8 },
+    ],
+  },
+  crack: {
+    when: 'Something breaks, or hits a wall',
+    level: 0.36,
+    layers: [
+      { noise: 'highpass', from: 3200, to: 1500, for: 0.14, gain: 0.7 },
+      { wave: 'triangle', from: 2350, to: 1760, for: 0.12, gain: 0.35 },
+      { wave: 'triangle', from: 3136, to: 2490, for: 0.1, at: 0.035, gain: 0.25 },
+    ],
+  },
+  zap: {
+    when: 'Lines, chains and lightning',
+    level: 0.58,
+    layers: [
+      { wave: 'sawtooth', from: 1300, to: 170, for: 0.24, gain: 0.6, cut: 3200 },
+      { noise: 'bandpass', from: 3200, to: 900, for: 0.18, gain: 0.7 },
+    ],
+  },
+  beam: {
+    when: 'A wide beam or a ray',
+    level: 0.45,
+    layers: [
+      { wave: 'sawtooth', from: 98, to: 73, for: 0.8, gain: 0.7, rise: 0.05, cut: 1100 },
+      { noise: 'bandpass', from: 1500, to: 500, for: 0.7, gain: 0.7, rise: 0.05 },
+    ],
+  },
+  slash: {
+    when: 'A blade or a swing',
+    level: 0.81,
+    layers: [{ noise: 'bandpass', from: 1100, to: 4500, for: 0.2, gain: 1, rise: 0.05 }],
+  },
+  whoosh: {
+    when: 'Something flies past, or you do',
+    level: 0.93,
+    layers: [{ noise: 'bandpass', from: 350, to: 1500, for: 0.35, gain: 1, rise: 0.12 }],
+  },
+  gust: {
+    when: 'A push or a wave that crosses the room',
+    level: 1.07,
+    layers: [
+      { noise: 'bandpass', from: 250, to: 950, for: 0.95, gain: 1, rise: 0.3 },
+      { noise: 'lowpass', from: 300, to: 160, for: 0.8, gain: 0.5, rise: 0.2 },
+    ],
+  },
+  hurt: {
+    when: 'Something hits you that you could have avoided',
+    level: 0.93,
+    layers: [
+      { noise: 'lowpass', from: 1800, to: 200, for: 0.18, gain: 0.8 },
+      { wave: 'square', from: 185, to: 78, for: 0.2, gain: 0.5, cut: 1200 },
+    ],
+  },
+  heal: {
+    when: 'A heal lands',
+    level: 0.36,
+    layers: [
+      { wave: 'sine', from: 523, for: 0.3, gain: 0.7, rise: 0.015 },
+      { wave: 'sine', from: 659, for: 0.32, at: 0.06, gain: 0.7, rise: 0.015 },
+      { wave: 'sine', from: 784, for: 0.4, at: 0.12, gain: 0.8, rise: 0.015 },
+    ],
+  },
+  healing: {
+    when: 'You begin to cast a heal',
+    level: 0.12,
+    layers: [{ wave: 'sine', from: 392, to: 523, for: 0.6, gain: 1, rise: 0.25 }],
+  },
+  dispel: {
+    when: 'Somebody takes a debuff away',
+    level: 0.48,
+    layers: [
+      { wave: 'sine', from: 988, to: 1480, for: 0.22, gain: 0.8 },
+      { wave: 'sine', from: 1976, for: 0.35, at: 0.09, gain: 0.45 },
+      { noise: 'highpass', from: 5000, for: 0.25, at: 0.05, gain: 0.2, rise: 0.04 },
+    ],
+  },
+  interrupt: {
+    when: 'A cast is interrupted',
+    level: 0.75,
+    layers: [
+      { wave: 'square', from: 560, to: 140, for: 0.15, gain: 0.6, cut: 2400 },
+      { noise: 'bandpass', from: 2400, to: 1200, for: 0.08, gain: 0.9 },
+    ],
+  },
+  taunt: {
+    when: 'A tank taunts',
+    level: 0.57,
+    layers: [
+      { wave: 'sawtooth', from: 165, to: 110, for: 0.38, gain: 0.7, rise: 0.03, cut: 1300 },
+      { wave: 'sawtooth', from: 247, to: 165, for: 0.38, gain: 0.5, rise: 0.03, cut: 1300 },
+    ],
+  },
+  no: {
+    when: 'You press the button and nothing happens',
+    level: 0.46,
+    layers: [
+      { wave: 'square', from: 311, for: 0.09, gain: 0.8, cut: 1600 },
+      { wave: 'square', from: 233, for: 0.15, at: 0.1, gain: 0.8, cut: 1600 },
+    ],
+  },
+  take: {
+    when: 'Somebody picks something up or catches it',
+    level: 0.4,
+    layers: [
+      { wave: 'sine', from: 587, for: 0.09, gain: 1 },
+      { wave: 'sine', from: 880, for: 0.14, at: 0.06, gain: 1 },
+    ],
+  },
+  done: {
+    when: 'Something is closed, brought home or untangled',
+    level: 0.36,
+    layers: [
+      { wave: 'sine', from: 784, for: 0.14, gain: 0.9 },
+      { wave: 'sine', from: 1175, for: 0.32, at: 0.09, gain: 0.9 },
+    ],
+  },
+  set: {
+    when: 'A dome goes up or down, or something locks into place',
+    level: 0.5,
+    layers: [
+      { noise: 'bandpass', from: 1600, for: 0.06, gain: 1.6 },
+      { wave: 'triangle', from: 440, to: 330, for: 0.18, gain: 0.8 },
+    ],
+  },
+  down: {
+    when: 'An enemy dies',
+    level: 0.3,
+    layers: [{ wave: 'triangle', from: 440, to: 110, for: 0.45, gain: 1, rise: 0.01 }],
+  },
+  pass: {
+    when: 'You pass',
+    level: 0.51,
+    layers: [
+      { wave: 'triangle', from: 523, for: 0.3, gain: 0.7 },
+      { wave: 'triangle', from: 659, for: 0.3, at: 0.11, gain: 0.7 },
+      { wave: 'triangle', from: 784, for: 0.3, at: 0.22, gain: 0.7 },
+      { wave: 'triangle', from: 1047, for: 0.75, at: 0.33, gain: 0.8 },
+    ],
+  },
+  fail: {
+    when: 'You fail',
+    level: 0.41,
+    layers: [
+      { wave: 'triangle', from: 587, for: 0.28, gain: 0.9 },
+      { wave: 'triangle', from: 466, for: 0.28, at: 0.17, gain: 0.9 },
+      { wave: 'triangle', from: 349, for: 0.65, at: 0.34, gain: 1 },
+      { wave: 'sawtooth', from: 175, for: 0.65, at: 0.34, gain: 0.35, cut: 1200 },
+    ],
+  },
+};
+return { VOICES };
+})();
+
+// src/sound/speaker.js
+const m100 = (() => {
+const { makeRng } = m1;
+const { VOICES } = m99;
+// Plays the voices. The browser only lets a page be heard after a click, so all of this waits for the first run.
+
+
+/** How loud everything is together. The limiter behind it catches the moments when a lot happens at once. */
+const VOLUME = 0.6;
+
+/** Milliseconds in which a browser may still be waking up. What is played later than that would be heard far too late. */
+const WAKING = 400;
+
+/** The noise that some layers are made of, a second of it. */
+function makeNoise(ctx) {
+  const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const rng = makeRng(7);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = rng.range(-1, 1);
+  return buffer;
+}
+
+/** Plays one voice into `out`, and says when each of its layers is over. */
+function sing(ctx, out, noise, name, { loud = 1, pan = 0, onEnd = () => {} } = {}) {
+  const { level, layers } = VOICES[name];
+  const whole = ctx.createGain();
+  whole.gain.value = level * loud;
+  // Never all the way to one side, or with one ear you would miss it.
+  const side = ctx.createStereoPanner?.();
+  if (side) side.pan.value = pan * 0.6;
+  whole.connect(side ?? out);
+  side?.connect(out);
+
+  for (const { wave, noise: filter, from, to = from, for: seconds, at = 0, gain, rise = 0.004, cut } of layers) {
+    const start = ctx.currentTime + at;
+    const end = start + seconds;
+    const shape = ctx.createGain();
+    shape.gain.setValueAtTime(0, start);
+    shape.gain.linearRampToValueAtTime(gain, start + rise);
+    shape.gain.exponentialRampToValueAtTime(0.001, end);
+    shape.connect(whole);
+
+    const pass = filter || cut ? ctx.createBiquadFilter() : null;
+    const source = wave ? ctx.createOscillator() : ctx.createBufferSource();
+    const pitch = wave ? source.frequency : pass.frequency;
+    if (wave) source.type = wave;
+    else Object.assign(source, { buffer: noise, loop: true });
+    if (pass) {
+      pass.type = filter ?? 'lowpass';
+      if (cut) pass.frequency.value = cut;
+      pass.connect(shape);
+    }
+    pitch.setValueAtTime(from, start);
+    pitch.exponentialRampToValueAtTime(to, end);
+    source.connect(pass ?? shape);
+    source.onended = onEnd;
+    source.start(start);
+    source.stop(end + 0.02);
+  }
+}
+
+let ctx = null;
+let out = null;
+let noise = null;
+let woken = 0;
+/** Layers that are still going on, and whether anything else is going to come. */
+let going = 0;
+let resting = true;
+let broken = false;
+
+/** Whether this browser can play anything at all. */
+const canPlay = () => typeof AudioContext === 'function' && !broken;
+
+/** Without sound the drills still work, so a browser that cannot do it is no reason to stop one. */
+function careful(work) {
+  if (!canPlay()) return;
+  try {
+    work();
+  } catch (error) {
+    broken = true;
+    reportError(error);
+  }
+}
+
+/** What it cannot do right now, it does the next time. */
+const nothing = () => {};
+
+function sleep() {
+  if (resting && going <= 0 && ctx.state === 'running') ctx.suspend().catch(nothing);
+}
+
+/** Asks for the sound device. */
+const ask = () => void ctx.resume().catch(nothing);
+
+/** Gets ready to be heard. It has to come from a click or a key. */
+const wake = () =>
+  careful(() => {
+    if (!ctx) {
+      ctx = new AudioContext();
+      // If the device only comes when nobody needs it any more, asked for or not, the page lets go of it again.
+      ctx.onstatechange = sleep;
+      const limit = ctx.createDynamicsCompressor();
+      out = ctx.createGain();
+      out.connect(limit);
+      limit.connect(ctx.destination);
+      noise = makeNoise(ctx);
+    }
+    out.gain.value = VOLUME;
+    resting = false;
+    woken = performance.now();
+    // Also if it says that it is running, because it may be about to fall asleep.
+    ask();
+  });
+
+/** Nothing else comes for now. As soon as it is quiet, the page lets go of the sound device. */
+const rest = () =>
+  careful(() => {
+    resting = true;
+    if (ctx) sleep();
+  });
+
+/** Stops whatever is to be heard right now. */
+const hush = () => careful(() => out && (out.gain.value = 0));
+
+const play = (name, how) =>
+  careful(() => {
+    if (!ctx) return;
+    if (ctx.state !== 'running' && performance.now() - woken > WAKING) {
+      // A call or another app has taken it away in the middle of a run.
+      ask();
+      return;
+    }
+    going += VOICES[name].layers.length;
+    const onEnd = () => {
+      going -= 1;
+      sleep();
+    };
+    sing(ctx, out, noise, name, { ...how, onEnd });
+  });
+return { makeNoise, sing, canPlay, wake, rest, hush, play };
+})();
+
+// src/paint/brush.js
+const m101 = (() => {
 const { TAU } = m2;
 // Colors and small canvas helpers. Shapes are drawn in yards, text in screen pixels.
 
@@ -23209,9 +23594,9 @@ return { ink, FACE, tint, speck, disc, ring, dial, line, shape, at, label, label
 })();
 
 // src/paint/floor.js
-const m100 = (() => {
+const m102 = (() => {
 const { polar, TAU } = m2;
-const { at, disc, ink, line, ring, shape, speck, tint } = m99;
+const { at, disc, ink, line, ring, shape, speck, tint } = m101;
 
 /** Room to draw around the walkable floor, for the ring that counts rounds. */
 const RIM = 1.9;
@@ -23613,7 +23998,7 @@ return { RIM, paintFloor, paintRounds };
 })();
 
 // src/paint/hints.js
-const m101 = (() => {
+const m103 = (() => {
 const { clamp, closestOn, dist, lerp } = m2;
 // Where the labels with explanations go. Each one is a box that belongs to a place on the floor. It must
 // not hide the player, and it hides that place, the way there, the boss and everyone else only if
@@ -23621,6 +24006,9 @@ const { clamp, closestOn, dist, lerp } = m2;
 
 
 const EDGE = 4;
+
+/** On the page of a drill, the button for the sound is up there. */
+const CORNER = { left: 0, top: 0, right: 90, bottom: 30 };
 
 /** Breaks a text into lines of at most `max` characters. */
 function fill(text, max) {
@@ -23735,6 +24123,7 @@ function placeHints(w, { size, s, at, long, letter }) {
         const middle = under((left + right) / 2, (top + bottom) / 2);
         for (const p of [middle, under(left, top), under(right, top), under(left, bottom), under(right, bottom)]) cost += belongs(p) ? 0 : 7;
         for (const b of way) cost += covers(b, 5);
+        cost += covers(CORNER, 100);
         for (const [b, bad] of others) cost += covers(b, bad);
         cost += 3 * spot.far + 4 * narrow + (spot.off ? 1 : 0) + (spot.side === wish ? 0 : side ? 9 : 3) - (key === before ? 8 : 0);
         if (!found || cost < found.cost) found = { cost, key, lines, box: spot.box };
@@ -23751,13 +24140,13 @@ function placeHints(w, { size, s, at, long, letter }) {
   }
   return placed;
 }
-return { placeHints };
+return { CORNER, placeHints };
 })();
 
 // src/paint/bridge.js
-const m102 = (() => {
+const m104 = (() => {
 const { clamp, polar, TAU } = m2;
-const { at, dial, disc, ink, label, line, ring, shape, speck, tint } = m99;
+const { at, dial, disc, ink, label, line, ring, shape, speck, tint } = m101;
 // How everything from engine/bridge.js looks. The same rules as in parts.js: `ground` is drawn under the
 // people, `air` over them. Whatever is yours is warm, everything else is cold.
 
@@ -24066,9 +24455,9 @@ return { icon, bridgePainters };
 })();
 
 // src/paint/units.js
-const m103 = (() => {
+const m105 = (() => {
 const { TAU } = m2;
-const { at, bar, disc, ink, line, ring, shape, tint } = m99;
+const { at, bar, disc, ink, line, ring, shape, tint } = m101;
 
 /** Shapes, not colors, say who is who: shield for tanks, plus for healers, blade for the rest. */
 function roleMark(ctx, role, r, color) {
@@ -24414,10 +24803,10 @@ return { roleMark, ally, you, many, boss };
 })();
 
 // src/paint/cosmos.js
-const m104 = (() => {
+const m106 = (() => {
 const { angleTo, clamp, dist, polar, TAU } = m2;
-const { at, bar, dial, disc, ink, label, line, ring, shape, speck, tint } = m99;
-const { many } = m103;
+const { at, bar, dial, disc, ink, label, line, ring, shape, speck, tint } = m101;
+const { many } = m105;
 // How everything from engine/cosmos.js looks. The same rules as in parts.js: `ground` is drawn under the
 // people, `air` over them. Whatever is yours is warm, everything else is cold.
 
@@ -24676,10 +25065,10 @@ return { cosmosPainters };
 })();
 
 // src/paint/crystal.js
-const m105 = (() => {
+const m107 = (() => {
 const { closest } = m22;
 const { clamp, polar, TAU } = m2;
-const { at, dial, disc, ink, line, ring, shape, speck, tint } = m99;
+const { at, dial, disc, ink, line, ring, shape, speck, tint } = m101;
 // How everything from engine/crystal.js looks. The same rules as in parts.js: `ground` is drawn under the
 // people, `air` over them. Whatever is yours is warm, everything else is cold.
 
@@ -24911,9 +25300,9 @@ return { crystalPainters };
 })();
 
 // src/paint/sonic.js
-const m106 = (() => {
+const m108 = (() => {
 const { clamp, dist, polar, TAU } = m2;
-const { at, bar, dial, disc, ink, label, line, ring, shape, speck, tint } = m99;
+const { at, bar, dial, disc, ink, label, line, ring, shape, speck, tint } = m101;
 // How everything from engine/sonic.js looks. The same rules as in parts.js: `ground` is drawn under the
 // people, `air` over them. Whatever is yours is warm, everything else is cold.
 
@@ -25127,9 +25516,9 @@ return { sonicPainters };
 })();
 
 // src/paint/titan.js
-const m107 = (() => {
+const m109 = (() => {
 const { angleTo, clamp, dist, lerp, polar, TAU, towards } = m2;
-const { at, bar, dial, disc, ink, line, ring, shape, speck, tint } = m99;
+const { at, bar, dial, disc, ink, line, ring, shape, speck, tint } = m101;
 // How the dark looks, the lines between people, and everything else from engine/titan.js. The same
 // rules as in parts.js: `ground` is drawn under the people, `air` over them. Whatever is yours is warm,
 // everything else is cold.
@@ -25695,9 +26084,9 @@ return { titanPainters };
 })();
 
 // src/paint/void.js
-const m108 = (() => {
+const m110 = (() => {
 const { angleTo, clamp, polar, TAU } = m2;
-const { at, dial, disc, ink, label, line, ring, shape, speck, tint } = m99;
+const { at, dial, disc, ink, label, line, ring, shape, speck, tint } = m101;
 // How the darker kinds of mechanic look: domes, blows, orbs, and those who aim from afar. The same
 // rules as in parts.js: `ground` is drawn under the people, `air` over them.
 
@@ -25880,9 +26269,9 @@ return { voidPainters };
 })();
 
 // src/paint/weapons.js
-const m109 = (() => {
+const m111 = (() => {
 const { angleTo, clamp, dist, lerp, polar, TAU } = m2;
-const { at, dial, disc, ink, label, line, ring, shape, speck, tint } = m99;
+const { at, dial, disc, ink, label, line, ring, shape, speck, tint } = m101;
 // How weapons look, what they break, and what flies out of it. The same rules as in parts.js: `ground`
 // is drawn under the people, `air` over them. Whatever is yours is warm, everything else is cold.
 
@@ -26251,16 +26640,16 @@ return { weaponPainters };
 })();
 
 // src/paint/parts.js
-const m110 = (() => {
+const m112 = (() => {
 const { angleTo, clamp, dist, lerp, polar, TAU } = m2;
-const { at, bar, dial, disc, ink, label, line, ring, shape, speck, tint } = m99;
-const { bridgePainters } = m102;
-const { cosmosPainters } = m104;
-const { crystalPainters } = m105;
-const { sonicPainters } = m106;
-const { titanPainters } = m107;
-const { voidPainters } = m108;
-const { weaponPainters } = m109;
+const { at, bar, dial, disc, ink, label, line, ring, shape, speck, tint } = m101;
+const { bridgePainters } = m104;
+const { cosmosPainters } = m106;
+const { crystalPainters } = m107;
+const { sonicPainters } = m108;
+const { titanPainters } = m109;
+const { voidPainters } = m110;
+const { weaponPainters } = m111;
 // How each kind of mechanic looks. `ground` is drawn under the people, `air` over them.
 // `v.s` is pixels per yard, `v.t` the time for anything that flickers (0 when motion is reduced).
 
@@ -26602,13 +26991,13 @@ return { phantasmSize, healLine, gapLine, painters };
 })();
 
 // src/paint/scene.js
-const m111 = (() => {
+const m113 = (() => {
 const { dist, TAU } = m2;
-const { FACE, ink, label, labelBox, line, ring, tint } = m99;
-const { paintFloor, paintRounds, RIM } = m100;
-const { placeHints } = m101;
-const { gapLine, healLine, painters, phantasmSize } = m110;
-const { ally, boss, you } = m103;
+const { FACE, ink, label, labelBox, line, ring, tint } = m101;
+const { paintFloor, paintRounds, RIM } = m102;
+const { placeHints } = m103;
+const { gapLine, healLine, painters, phantasmSize } = m112;
+const { ally, boss, you } = m105;
 
 /** What it takes to draw on a square canvas `size` pixels wide. */
 function makeView(size, dpr = 1) {
@@ -26825,11 +27214,11 @@ return { makeView, toRoom, paintScene };
 })();
 
 // src/app/card.js
-const m112 = (() => {
+const m114 = (() => {
 const { levelName } = m16;
 const { NAME } = m94;
-const { FACE, ink } = m99;
-const { makeView, paintScene } = m111;
+const { FACE, ink } = m101;
+const { makeView, paintScene } = m113;
 
 const WIDTH = 1000;
 const HEIGHT = 440;
@@ -26907,13 +27296,247 @@ async function sharePicture(canvas, name) {
 return { cardText, plainText, placeOf, drawCard, sharePicture };
 })();
 
+// src/sound/ears.js
+const m115 = (() => {
+const { clamp, dist } = m2;
+// What there is to hear in a run. It only watches: no drill knows about it, and nothing sounds that is not
+// on the screen as well, so nobody misses anything without it.
+
+
+const onYou = (p, w) => p.on === w.player;
+const atYou = (p, w) => p.target === w.player;
+const byYou = (p, w) => p.by === w.player;
+const withYou = (p, w) => p.people.includes(w.player);
+const marked = (p) => p.yours;
+const yourStack = (p, w) => onYou(p, w) && ['zap', 0.5];
+
+/** How loud something is that is about you, and how loud if it is about somebody else. */
+const share = (yours) => (yours ? 1 : 0.4);
+
+/**
+ * What the building blocks sound like: when one `comes` or `goes`, and when it gets into one of its states. That
+ * is the name of a voice, one with how loud it is, or a function that gives either. `yours` says when one is
+ * about you, and that is heard instead of its coming. `each` is a number of it that goes up. `casts` says when it
+ * is casting something, and `kicked` whether it was you who has interrupted it. The empty ones are silent on
+ * purpose, because there are too many of them, or because something else is heard at the same moment.
+ */
+const PARTS = {
+  soak: { comes: 'mark', closed: (p) => ['done', share(p.yours > 0)], late: 'boom' },
+  lines: { comes: 'mark', live: 'zap' },
+  sweep: { live: 'beam' },
+  channel: { yours: atYou, kicked: atYou },
+  'raid-debuff': {},
+  split: { yours: onYou, comes: 'mark', goes: 'boom' },
+  pool: {},
+  wedges: { comes: 'mark', burst: 'boom' },
+  walker: { saved: (p) => ['done', share(!p.healer)] },
+  dome: { comes: 'set', goes: 'set' },
+  slam: { burst: 'boom' },
+  orb: { goes: (p, w) => (p.left > 0 ? ['take', share(byYou(p, w))] : ['boom', 0.5]) },
+  stacks: {},
+  drifter: {},
+  aim: { yours: atYou, fire: 'zap' },
+  // The last one is there in the moment in which the circle is gone.
+  pulse: { yours: onYou, comes: 'mark', each: ['count', ['boom', 0.5]], goes: ['boom', 0.5] },
+
+  ward: { yours: onYou, up: 'land', broken: 'crack' },
+  blade: { yours: onYou, comes: 'mark', strike: 'slash' },
+  chain: { yours: withYou, each: ['shots', 'zap'] },
+  tether: { yours: withYou, burst: ['boom', 0.7] },
+  surge: { comes: 'mark', burst: 'boom' },
+  cone: { burst: 'slash' },
+  burst: { yours: (p, w) => w.facts.core === p, goes: ['crack', 0.5] },
+  ray: {},
+  // In a beam you have to know how many you have.
+  burn: { comes: yourStack, each: ['count', yourStack] },
+  curtain: { comes: 'gust' },
+
+  eclipse: {},
+  // A verdict is first on the tank who must not take it.
+  blast: { yours: (p, w) => (p.verdict ? w.facts.mine : onYou(p, w)), comes: 'mark', burst: 'boom' },
+  turn: { yours: withYou },
+  web: { yours: (p, w) => p.yours && withYou(p, w), free: (p) => ['done', share(p.yours)] },
+  hunter: {
+    yours: (p, w) => p.state === 'walking' && p.after === w.player,
+    comes: 'mark',
+    // It cannot finish the last one, and nobody has to stop that.
+    casts: (p) => p.cast && p.life > p.cast.left,
+    kicked: (p, w) => p.kickedBy === w.player,
+    dead: 'down',
+  },
+  spark: { comes: 'mark', burst: 'boom' },
+  giant: { comes: 'land', dead: 'down' },
+  whirl: { comes: 'whoosh' },
+  trap: {},
+  foe: { goes: 'down' },
+  cargo: { lies: 'land', carried: (p, w) => ['take', share(byYou(p, w))], home: (p, w) => ['done', share(byYou(p, w))] },
+  mass: { comes: 'whoosh', burst: 'boom' },
+  stars: { comes: 'zap' },
+  volley: { burst: 'zap' },
+
+  crystal: { yours: onYou, comes: (p) => p.aims && 'mark', called: 'mark', fly: 'whoosh', back: 'whoosh', stuck: 'crack' },
+  geode: { yours: marked, comes: 'mark', kicked: byYou },
+  brute: { comes: 'land', frozen: 'crack' },
+  lane: { done: 'beam' },
+  crash: { comes: 'boom' },
+  ball: { comes: 'whoosh' },
+
+  spire: { yours: marked, broken: 'crack' },
+  cache: {},
+  load: { comes: (p, w) => ['take', share(onYou(p, w))] },
+  cannon: { yours: marked, loaded: 'set', each: ['firedAt', 'boom'] },
+  shelter: { comes: 'mark', up: 'set' },
+  push: {},
+  shock: { burst: 'boom' },
+  breath: { live: 'beam' },
+  bird: { yours: atYou, spent: 'whoosh' },
+  dart: { goes: 'crack' },
+
+  gust: { live: 'gust' },
+  rip: { comes: ['boom', 0.6], goes: 'crack' },
+  gathering: { goes: 'set' },
+  omen: { yours: onYou },
+  marker: {},
+  copy: { comes: 'mark', split: (p) => ['interrupt', share(!p.by)], dead: ['down', 0.5], done: 'boom' },
+  cinder: { yours: onYou, comes: 'mark' },
+  wrack: {},
+
+  pillar: { whole: 'land', brittle: ['crack', 0.4], broken: 'crack' },
+  wave: { out: 'gust', back: 'gust' },
+  echo: { burst: ['crack', 0.5] },
+  splinters: { yours: onYou, comes: 'mark' },
+  // Nobody can see at first who it is.
+  dive: { yours: (p, w) => p.shown && onYou(p, w), down: 'boom' },
+};
+
+/** What a press says that has done nothing. */
+const REFUSED = /^(Not ready yet|Still cooling|Stand still to swap|Too far away|It is immune|Nothing to interrupt|Interrupt used|Yours is on the bright side|(Taunt r|Interrupt r|R)eady in )/;
+
+/** Seconds until the same voice can be heard again. Whatever happens to several people at once is one sound. */
+const APART = { yours: 0.5, mark: 0.4, cast: 0.3, hurt: 0.25, no: 0.25, crack: 0.2, land: 0.25, down: 0.3, done: 0.25 };
+const LEAST = 0.12;
+
+/** Many people press twice. For that many seconds after something of yours has worked, you do not hear that it cannot be done again. */
+const TWICE = 0.8;
+const WORKED = ['interrupt', 'taunt', 'heal', 'dispel'];
+
+/** Whatever burns on takes this much at a time or less. That is on the health bar, and would only sound like a mistake. */
+const SLOW = 9;
+
+const isPlace = (p) => Number.isFinite(p?.x) && Number.isFinite(p?.y);
+
+/** Where a part is heard: at its own place, unless it has none or still points at somebody. */
+const placeOf = (p) => (isPlace(p) && !(p.on && p.state === 'aim') ? p : p.on);
+
+/** Which half of the room hurts somebody depends on whether they have access. */
+const inTheDark = (w) => w.parts.find((p) => p.kind === 'eclipse')?.covers(w.player) ?? null;
+
+/**
+ * Listens to a run. What it returns is asked after every step, and says what is heard then: the name of each voice,
+ * how `loud` it is from 0 to 1, and how far to the left or right, from -1 to 1. Whatever is there already is not news.
+ */
+function listen(world) {
+  let parts = new Map();
+  let { cast, hits } = world;
+  let { access } = world.facts;
+  let healing = null;
+  let flight = null;
+  /** When you have done something last that worked. */
+  let worked = -9;
+  /** When each voice was heard last, and whether that was about you. */
+  const last = new Map();
+
+  const look = (p, w) => {
+    const { yours, each, casts } = PARTS[p.kind] ?? {};
+    return { state: p.state, kicked: p.kickedAt, yours: Boolean(yours?.(p, w)), casts: Boolean(casts?.(p)), count: each ? (p[each[0]] ?? 0) : 0 };
+  };
+  for (const p of world.parts) parts.set(p, look(p, world));
+
+  return (w) => {
+    const { boss, player, facts } = w;
+    const heard = new Map();
+    const say = (voice, at = null) => {
+      const [name, own] = Array.isArray(voice) ? voice : [voice, 1];
+      if (!name) return;
+      if (own === 1 && WORKED.includes(name)) worked = w.t;
+      // Your own heal is heard, even if somebody else has healed right before you.
+      const before = last.get(name);
+      if (before && own <= before.own && w.t - before.t < (APART[name] ?? LEAST)) return;
+      const there = isPlace(at) ? at : player;
+      const loud = own * (1 - 0.5 * clamp(dist(there, player) / 30, 0, 1));
+      const now = heard.get(name);
+      if (now && loud <= now.loud) return;
+      heard.set(name, { name, own, loud, pan: clamp((there.x - w.frame.x) / w.frame.r, -1, 1) });
+    };
+
+    // What healers have done just now. Taking something away from somebody is one of those things.
+    const done = (facts.heals ?? []).filter((h) => h.at === w.t);
+    const freed = new Set();
+
+    const now = new Map();
+    for (const p of w.parts) {
+      const is = look(p, w);
+      const was = parts.get(p);
+      const own = PARTS[p.kind] ?? {};
+      const voice = (what) => (typeof what === 'function' ? what(p, w) : what);
+      const at = placeOf(p);
+      now.set(p, is);
+      if (is.yours && !was?.yours) say('yours');
+      else if (!was) say(voice(own.comes), at);
+      if (was && is.state !== was.state) {
+        if (p.kind === 'cinder' || (p.kind === 'blade' && is.state === 'stay' && done.some((h) => h.target === p.on))) freed.add(p.on);
+        else say(voice(own[is.state]), at);
+      }
+      if (was && is.count > was.count) say(voice(own.each[1]), at);
+      if (is.casts && !was?.casts) say(['cast', share(p.yours)], at);
+      if (is.kicked !== was?.kicked) say(['interrupt', share(own.kicked?.(p, w))], p.unit ?? p);
+    }
+    for (const p of parts.keys()) {
+      if (now.has(p)) continue;
+      const { goes } = PARTS[p.kind] ?? {};
+      say(typeof goes === 'function' ? goes(p, w) : goes, placeOf(p));
+    }
+    parts = now;
+
+    for (const { from, target } of done) say([freed.has(target) ? 'dispel' : 'heal', from === player ? 1 : target === player ? 0.9 : 0.4], target);
+    // A heal that takes a moment.
+    if (player.cast && player.cast !== healing) say('healing');
+    healing = player.cast ?? null;
+
+    const just = w.words.filter(({ from }) => from === w.t);
+    for (const place of just.filter(({ text }) => text === 'Taunt')) say(['taunt', facts.holder === player ? 1 : 0.5], place);
+    if (w.t - worked >= TWICE && just.some(({ text }) => REFUSED.test(text))) say('no');
+
+    if (w.cast && w.cast !== cast) say('cast', boss);
+    cast = w.cast;
+    // His blow on whoever has him. The other tank waits for it.
+    if (boss && (boss.bash === w.t || boss.struck === w.t)) say('boom', boss);
+    if (player.flight && player.flight !== flight) say('whoosh');
+    flight = player.flight;
+    if (facts.access !== access && inTheDark(w) === !facts.access) say('yours');
+    access = facts.access;
+
+    // Not what comes with doing it right, or it would sound like a mistake.
+    if (w.blow.at === w.t && w.blow.amount > SLOW) say(['hurt', clamp(w.blow.amount / 50, 0.5, 1)]);
+    else if (w.hits > hits && !w.result) say(w.hurtAt === w.t ? ['hurt', 0.7] : 'no');
+    hits = w.hits;
+    if (w.result) say(w.result.ok ? 'pass' : 'fail');
+
+    for (const { name, own } of heard.values()) last.set(name, { t: w.t, own });
+    return [...heard.values()].map(({ name, loud, pan }) => ({ name, loud, pan }));
+  };
+}
+return { PARTS, REFUSED, listen };
+})();
+
 // src/app/stage.js
-const m113 = (() => {
+const m116 = (() => {
 const { begin, STEP } = m3;
 const { pilot } = m9;
 const { dist } = m2;
-const { ink, ring, tint } = m99;
-const { makeView, paintScene, toRoom } = m111;
+const { ink, ring, tint } = m101;
+const { makeView, paintScene, toRoom } = m113;
+const { listen } = m115;
 
 const MOVES = {
   KeyW: [0, -1],
@@ -26960,13 +27583,15 @@ class Stage {
     this.redraw();
   }
 
-  play({ drill, demo = false, onFrame, onEnd, onBreak, ...start }) {
+  /** `onSound` gets the name of everything that is heard, and how. */
+  play({ drill, demo = false, onFrame, onSound = () => {}, onEnd, onBreak, ...start }) {
     this.stop();
     this.onBreak = onBreak;
     this.#guard(() => {
       this.world = begin(drill, start);
       this.steer = demo ? pilot((w, then) => drill.play(w, then)) : null;
-      Object.assign(this, { onFrame, onEnd, playing: true, count: COUNT * BEAT, owed: 0, last: null });
+      Object.assign(this, { onFrame, onSound, onEnd, playing: true, count: COUNT * BEAT, beat: null, owed: 0, last: null });
+      this.ears = listen(this.world);
       Object.assign(this, { keys: new Set(), pad: { x: 0, y: 0 }, goal: null, act: false, pick: null, picked: null, held: false, near: null, finger: null });
       addEventListener('keydown', this.#key);
       addEventListener('keyup', this.#key);
@@ -27014,10 +27639,12 @@ class Stage {
     const w = this.world;
     if (this.count > 0) {
       this.count -= passed;
+      this.#tock();
     } else {
       this.owed += passed;
       while (this.owed >= STEP && !w.result) {
         w.step(this.steer ? this.steer(w) : this.#input());
+        for (const { name, ...how } of this.ears(w)) this.onSound(name, how);
         this.owed -= STEP;
       }
     }
@@ -27030,6 +27657,17 @@ class Stage {
     this.stop();
     this.redraw = () => this.#paint();
     this.onEnd?.(w);
+  }
+
+  /** What is left of the count, in the numbers that are shown. */
+  get #beats() {
+    return Math.ceil(Math.max(0, this.count) / BEAT);
+  }
+
+  #tock() {
+    if (this.#beats === this.beat) return;
+    this.beat = this.#beats;
+    this.onSound(this.beat ? 'count' : 'go');
   }
 
   /** Out of sight, the run waits. Coming back starts it again after a short count. */
@@ -27051,7 +27689,7 @@ class Stage {
       this.view = makeView(size, dpr);
     }
     const ctx = this.canvas.getContext('2d');
-    const count = this.playing ? Math.ceil(Math.max(0, this.count) / BEAT) : 0;
+    const count = this.playing ? this.#beats : 0;
     paintScene(ctx, this.world, this.view, { calm: calm(), count, ...options });
     const { goal, playing, world } = this;
     if (playing && goal && dist(goal, world.player) > 0.6) ring(ctx, goal.x, goal.y, 0.8, 0.18, tint(ink.lit, 0.7));
@@ -27155,7 +27793,7 @@ return { calm, Stage };
 })();
 
 // src/app/store.js
-const m114 = (() => {
+const m117 = (() => {
 const { LEVELS, ownVersion, ROLES } = m16;
 // Progress lives in this browser and nowhere else. Without storage the page still works; it just
 // forgets when it is closed.
@@ -27227,6 +27865,21 @@ function anyTries() {
   return Object.values(data).some((kept) => kept?.tries > 0);
 }
 
+/** Whether this tab is heard. A new one begins with what was picked last in any of them. */
+let heard = null;
+
+/** Until somebody says no, everybody wants to hear something. */
+function soundOn() {
+  if (heard === null) read();
+  return (heard ??= data.sound !== false);
+}
+
+function setSound(on) {
+  read();
+  data.sound = heard = on;
+  save();
+}
+
 /** What was picked in this tab. A new one begins with what was picked last in any of them. */
 let mine = null;
 
@@ -27246,11 +27899,11 @@ function choose(picked) {
   Object.assign(data, picked);
   save();
 }
-return { record, addRun, anyTries, chosen, choose };
+return { record, addRun, anyTries, soundOn, setSound, chosen, choose };
 })();
 
 // src/app/trouble.js
-const m115 = (() => {
+const m118 = (() => {
 const { levelName, ROLES } = m16;
 const { MAKER, NAME, VERSION } = m94;
 // What somebody copies to say that a drill is not right: what they played, how it ended, and the layout. The same layout
@@ -27295,16 +27948,17 @@ return { troubleText };
 })();
 
 // src/app/practice.js
-const m116 = (() => {
+const m119 = (() => {
 const { levelName, levelNote, LEVELS, ownVersion, PLAYERS } = m16;
 const { roundsOf } = m3;
+const { canPlay, hush, play: sound, rest, wake } = m100;
 const { origin } = m96;
 const { linkTo, linkToDrill } = m97;
-const { cardText, drawCard, plainText, sharePicture } = m112;
+const { cardText, drawCard, plainText, sharePicture } = m114;
 const { copyText, el, report } = m95;
-const { Stage } = m113;
-const { addRun } = m114;
-const { troubleText } = m115;
+const { Stage } = m116;
+const { addRun, setSound, soundOn } = m117;
+const { troubleText } = m118;
 
 const onTouch = () => matchMedia('(pointer: coarse)').matches;
 /** The same rule as in the stylesheet: the words go under the room, not next to it. */
@@ -27354,7 +28008,7 @@ function readouts(drill, role, difficulty, stage, onStop) {
         onpointerdown: (e) => (e.preventDefault(), stage.press()),
         // A click without a pointer comes from the keyboard. Held down, Enter would go on clicking.
         onclick: (e) => e.detail === 0 && stage.press(),
-        onkeydown: (e) => e.code === 'Enter' && e.repeat && e.preventDefault(),
+        onkeydown: (e) => e.key === 'Enter' && e.repeat && e.preventDefault(),
       },
       verb,
       el('kbd', {}, 'Space'),
@@ -27426,6 +28080,42 @@ function thumbPad(stage) {
   return pad;
 }
 
+/** The button that turns the sound off and on. It is there before, during and after a run, and M does the same. */
+function soundButton(stage) {
+  const text = () => `Sound: ${soundOn() ? 'on' : 'off'}`;
+  const turn = () => {
+    setSound(!soundOn());
+    node.textContent = text();
+    if (soundOn()) {
+      wake();
+      sound('take');
+    } else {
+      hush();
+    }
+    if (!soundOn() || !stage.playing) rest();
+  };
+  // As with the button that stops a run, another finger than the thumb on the pad may not make a click.
+  let touched = -Infinity;
+  const node = el(
+    'button.sound.plain',
+    {
+      type: 'button',
+      // It does not take the focus, or Space would mean this button for the rest of the run.
+      onmousedown: (e) => e.preventDefault(),
+      onpointerup(e) {
+        if (e.isPrimary !== false) return;
+        touched = e.timeStamp;
+        turn();
+      },
+      onclick: (e) => !(e.timeStamp - touched < 500) && turn(),
+      // Held down, Enter would go on clicking.
+      onkeydown: (e) => e.key === 'Enter' && e.repeat && e.preventDefault(),
+    },
+    text(),
+  );
+  return { node, turn };
+}
+
 /** The parts of a full run in order, each a link to its drill if there is one in `drills`. */
 function stepList(parts, link) {
   const steps = parts.map(({ name, drill }) => el('li', {}, link(drill, name) ?? name));
@@ -27450,11 +28140,12 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
   const canvas = el('canvas.room', { role: 'img', 'aria-label': `The room for ${drill.name}, seen from above` });
   const stage = new Stage(canvas);
   const hud = readouts(drill, role, difficulty, stage, () => brief());
+  const volume = canPlay() ? soundButton(stage) : null;
   const panel = el('.panel', { 'aria-live': 'polite' });
   const node = el(
     '.drill',
     {},
-    el('.stage', {}, hud.cast, hud.stop, canvas, hud.below, el('.controls', {}, thumbPad(stage), hud.action)),
+    el('.stage', {}, hud.cast, hud.stop, el('.floor', {}, canvas, volume?.node), hud.below, el('.controls', {}, thumbPad(stage), hud.action)),
     el(
       '.side',
       {},
@@ -27530,7 +28221,7 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
     const move = onTouch() ? 'Move with the pad, or touch the floor where you want to go.' : 'Move with WASD, the arrow keys, or by clicking the floor.';
     const act = actions(drill, role, difficulty).join(' and ').toLowerCase();
     const how = act && ` ${act[0].toUpperCase()}${act.slice(1)} with ${onTouch() ? 'the round button' : 'Space'}.`;
-    const end = !onTouch() && ' Escape stops.';
+    const end = !onTouch() && (volume ? ' Escape stops, and M turns the sound off or on.' : ' Escape stops.');
     const share = button(`Copy link to this ${drill.parts ? 'run' : 'drill'}`, () => copyText(address).then((ok) => report(share, ok ? 'Copied' : 'Could not copy')), '.quiet');
     const note = levelNote(drill, difficulty, role);
     start = el('.buttons', {}, button('Start', () => play()), button('Watch it done right', () => play({ demo: true }), '.plain'));
@@ -27547,6 +28238,7 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
     );
     place();
     stage.stop();
+    rest();
     drop();
     drop = picture((world) => stage.still(world, still));
   }
@@ -27558,11 +28250,13 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
       copyText(text).then((ok) => report(copy, ok ? 'Copied. Paste it where you got the link' : 'Could not copy'));
     }, '.quiet');
     state(name, ...content, copy);
+    rest();
   };
 
   function play({ demo = false, from = 1 } = {}) {
     const seed = Math.floor(Math.random() * 1e9);
     const run = { demo, from, seed };
+    if (soundOn()) wake();
     drop();
     state(
       demo ? 'demo' : 'play',
@@ -27583,6 +28277,8 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
         hud.update(w);
         steps?.mark(w.now);
       },
+      // It can be turned off or on in the middle of a run.
+      onSound: (name, how) => soundOn() && sound(name, how),
       onEnd: (world) => (demo ? watched({ ...run, world }) : ended({ ...run, world })),
       onBreak: (error, world) => broken({ ...run, error, world }),
     });
@@ -27684,6 +28380,8 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
   const keys = (e) => {
     const { state: now } = node.dataset;
     if (e.code === 'Escape' && (now === 'play' || now === 'demo')) brief();
+    // The letter as well as the place, because on some keyboards the M is somewhere else.
+    if ((e.code === 'KeyM' || /^m$/i.test(e.key)) && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) volume?.turn();
     if (e.target.closest?.('button, a')) return;
     if (e.code === 'Enter' && !e.repeat && ['brief', 'failed', 'watched'].includes(now) && performance.now() - changed > 500) {
       panel.querySelector('button').click();
@@ -27699,6 +28397,7 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
     close() {
       drop();
       stage.close();
+      rest();
       removeEventListener('keydown', keys);
       tight.removeEventListener('change', replace);
     },
@@ -27708,7 +28407,7 @@ return { practice };
 })();
 
 // src/app/main.js
-const m117 = (() => {
+const m120 = (() => {
 const { bosses } = m93;
 const { levelName, LEVELS, PLAYERS, ROLES } = m16;
 const { NAME } = m94;
@@ -27716,9 +28415,9 @@ const { about, origin } = m96;
 const { linkTo, linkToDrill, readAddress } = m97;
 const { copyText, el, report } = m95;
 const { picture } = m98;
-const { practice } = m116;
-const { Stage } = m113;
-const { anyTries, choose, chosen, record } = m114;
+const { practice } = m119;
+const { Stage } = m116;
+const { anyTries, choose, chosen, record } = m117;
 
 const suits = (who) => (drill) => !who || drill.roles.includes(who);
 

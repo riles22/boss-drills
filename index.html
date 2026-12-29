@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LEcmlj/vLIOK/ggWUK/kObMBHZspHNyeupfSbW73Y+U='; style-src 'sha256-EwbXar676SW9lkCsChik1LVcX3xmJwoPiHxA/yV1KsM='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rL10M5Jd5FeZeAX1d2HTFd7DGqDIErEJt8HNG08jsm8='; style-src 'sha256-LC+Mm/5V5r3aQ7I6Z8Flx5qORDn43WUn2i3dIiKQz/U='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Short practice drills for World of Warcraft raid bosses, one mechanic at a time. Play them in your browser, with nothing to install.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Boss Drills">
+<meta property="og:title" content="Boss Drills: practice WoW raid mechanics">
 <meta property="og:description" content="Short practice drills for World of Warcraft raid bosses, one mechanic at a time. Play them in your browser, with nothing to install.">
 <meta property="og:url" content="https://riles22.github.io/boss-drills/">
 <meta property="og:image" content="https://riles22.github.io/boss-drills/preview.png">
@@ -197,6 +197,13 @@ button:hover,
 
 .front .lead {
   max-width: 34rem;
+}
+
+.first {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  align-items: baseline;
 }
 
 .front h2 {
@@ -707,6 +714,12 @@ thead th {
     position: relative;
   }
 
+  /* Before a run it is only a picture, and there has to be space for the Start button under it. */
+  :where([data-state='brief']) .stage {
+    width: min(100%, 30svh);
+    min-width: 0;
+  }
+
   /* Next to it is the button that stops a run. */
   :is([data-state='play'], [data-state='failed']) .cast {
     width: min(100% - 6rem, 24rem);
@@ -855,6 +868,10 @@ thead th {
     display: none;
   }
 
+  .drill[data-state='brief'] {
+    --size: min(60svh, 100vw - 20rem);
+  }
+
   .drill[data-state='demo'] {
     --size: min(100svh - 8.5rem, 100vw - 20rem);
   }
@@ -926,7 +943,7 @@ thead th {
 <main></main>
 <noscript><p>These drills need JavaScript to run.</p></noscript>
 <footer>
-<p>Made by <b>riles22</b> &nbsp;·&nbsp; Boss Drills &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; Version 06d494</p>
+<p>Made by <b>riles22</b> &nbsp;·&nbsp; Boss Drills &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; Version 97878d</p>
 <p>Your progress stays in this browser. The page sends nothing anywhere.</p>
 <p>World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. This is a fan-made site, not affiliated with or endorsed by Blizzard Entertainment.</p>
 </footer>
@@ -940,9 +957,9 @@ const m0 = (() => {
 const about = {
   levels: {
     finder: 'Nobody has logged it, so this comes from the numbers in the game data. A part flies back when you run over it, crossing the edge hurts nobody, and nobody throws lightning at the end. In the fight the Warder also has no Resonance there, so nobody has to walk it back and forth, and the lines let go after 25 seconds. Here both are as on Normal.',
-    normal: 'Timed after four kills. Crossing the edge hurts nobody, nobody throws lightning at the end, and he throws up three masses instead of four.',
-    heroic: 'Timed after four tries, because no public log has a kill. Everyone who crosses the edge hits the whole raid for 16 of your 100 health. While you are corrupted, the next mass hurts three times as much.',
-    mythic: 'Timed after the only try that got as far as the intermission. The raid is tied into two rings, every part has a shield that only lightning takes off, and four players have to share each mass. No public log shows what comes after that, so the last three drills follow the game data and the times from Heroic.',
+    normal: 'The timing comes from four kills. Crossing the edge hurts nobody, nobody throws lightning at the end, and he throws up three masses instead of four.',
+    heroic: 'The timing comes from four tries, because no public log has a kill. Everyone who crosses the edge hits the whole raid for 16 of your 100 health. While you are corrupted, the next mass hurts three times as much.',
+    mythic: 'The timing comes from the only try that got as far as the intermission. The raid is tied into two rings, every part has a shield that only lightning takes off, and four players have to share each mass. No public log shows what comes after that, so the last three drills follow the game data and the times from Heroic.',
   },
 
   /** What was measured on the test realm, on Heroic, and what the drills and the full runs do. */
@@ -6060,8 +6077,8 @@ const stars = {
   fewer: { finder: 4, normal: 4 },
   teach: 1,
   brief: [
-    'Cosmos marks some of you, and six seconds later a star comes down on each of them and hits everyone within six yards. The stars stay, and a beam runs from each one to the next. So take yours to the end of the room, next to the others but not behind them. That keeps the middle free, and your way back.',
-    'Then get out of the beams, which hurt and slow you. On Heroic and Mythic, Guardians in a row at the edge of the dark throw lightning straight across the room right after that. Stand between two of the lines.',
+    'Cosmos marks some of you, and six seconds later a star comes down on each of them and hits everyone within six yards. The stars stay, and beams run from each one to the next. So take yours to the end of the room, next to the others but not behind them. That keeps the middle free.',
+    'Then get out of the beams, which hurt and slow you. On Heroic and Mythic, Guardians at the edge of the dark throw lightning straight across the room right after that. Stand between two of the lines.',
   ],
   levels: {
     finder: 'A star costs 40 of your 100 health when it lands, not 60, and a beam 30 a second. Nobody throws lightning here, so there is one more round of stars.',
@@ -6559,9 +6576,9 @@ const archaedas = {
   cover: 'lines',
   levels: {
     finder: 'Nobody has logged this fight on Raid Finder yet, so this uses the numbers in the game data and the timing from Normal.',
-    normal: 'Timed after four Normal kills.',
-    heroic: 'Timed after four Heroic tries. The best one got him down to 35%.',
-    mythic: 'Timed after one Mythic try that saw the first stage and got him down to 77%. The rest uses the numbers in the game data and the Heroic times.',
+    normal: 'The timing comes from four Normal kills on the test realm.',
+    heroic: 'The timing comes from four Heroic tries on the test realm. The best one got him down to 35%.',
+    mythic: 'The timing comes from one Mythic try on the test realm, which saw the first stage and got him down to 77%. The rest uses the numbers in the game data and the Heroic times.',
   },
   drills: [lines, machine, warder, carry, mass, stars],
   runs: fullRuns,
@@ -6578,9 +6595,9 @@ const m20 = (() => {
 const about = {
   levels: {
     finder: 'Nobody has logged it, so this comes from the numbers in the game data. Crystals that meet cost the raid a lot of health, but nobody dies from that alone, and his pools hurt half as much as on Heroic.',
-    normal: 'Timed after four kills. Crystals that meet hurt the raid, but do not end the fight. In small raids only three players are marked for the spikes.',
-    heroic: 'Timed after the only kill in a public log, and two tries of the same raid. When two crystals meet, the run ends here.',
-    mythic: 'Timed after four kills. Six crystals come up instead of four. Two of them are blue in the fight and violet here. They can meet any other one, but they leave geodes in the wall, and those take six interrupts.',
+    normal: 'The timing comes from four kills. Crystals that meet hurt the raid, but do not end the fight. In small raids only three players are marked for the spikes.',
+    heroic: 'The timing comes from the only kill in a public log, and two tries of the same raid. When two crystals meet, the run ends here.',
+    mythic: 'The timing comes from four kills. Six crystals come up instead of four. Two of them are blue in the fight and violet here. They can meet any other one, but they leave geodes in the wall, and those take six interrupts.',
   },
 
   /** What was measured on the test realm, on Heroic, and what the drills and the full runs do. */
@@ -9446,9 +9463,9 @@ const azhemoth = {
   cover: 'sling',
   levels: {
     finder: 'Nobody has logged this fight on Raid Finder yet, so this uses the numbers in the game data and the timing from Normal.',
-    normal: 'Timed after four Normal kills.',
-    heroic: 'Timed after the only Heroic kill in a public log, and two tries of the same raid.',
-    mythic: 'Timed after four Mythic kills.',
+    normal: 'The timing comes from four Normal kills on the test realm.',
+    heroic: 'The timing comes from the only Heroic kill on the test realm in a public log, and two tries of the same raid.',
+    mythic: 'The timing comes from four Mythic kills on the test realm.',
   },
   drills: [sling, spikesDrill, reboundDrill, descent, stomp, apart],
   runs: fullRuns,
@@ -9465,9 +9482,9 @@ const m33 = (() => {
 const about = {
   levels: {
     finder: 'The staff ties nobody to a circle. It strikes the floor in many places instead, and each one costs 30 of your 100 health. When and where is a guess. The rest plays as on Normal.',
-    normal: 'Timed after three kills. The drills play the same as on Heroic. In the game, no walls of stars cross the room, and standing in the circle of the staff costs 40 of your 100 health instead of 60.',
-    heroic: 'Timed after three kills. A blade costs 40 of your 100 health and an arrow 30. In the game, walls of stars cross the room once in every stage. They are in no drill, because raiders say they do little harm here.',
-    mythic: 'Timed after two pulls that got him down to 8%. Blades and arrows hurt twice as much. Every broken matrix throws shards and leaves a core that someone has to stand on, and walls of stars cross the room at the forge. Most drills have fewer rounds, because each one takes longer.',
+    normal: 'The timing comes from three kills. The drills play the same as on Heroic. In the game, no walls of stars cross the room, and standing in the circle of the staff costs 40 of your 100 health instead of 60.',
+    heroic: 'The timing comes from three kills. A blade costs 40 of your 100 health and an arrow 30. In the game, walls of stars cross the room once in every stage. They are in no drill, because raiders say they do little harm here.',
+    mythic: 'The timing comes from two pulls that got him down to 8%. Blades and arrows hurt twice as much. Every broken matrix throws shards and leaves a core that someone has to stand on, and walls of stars cross the room at the forge. Most drills have fewer rounds, because each one takes longer.',
   },
 
   /** What was measured on the test realm, on Heroic, and what the drills and the full runs do. */
@@ -12251,9 +12268,9 @@ const eccutus = {
   cover: 'blade',
   levels: {
     finder: 'Nobody has logged this fight on Raid Finder yet, so this uses the numbers in the game data and the timing from Normal.',
-    normal: 'Timed after three Normal kills.',
-    heroic: 'Timed after three Heroic kills.',
-    mythic: 'Timed after two Mythic pulls that got him down to 8%.',
+    normal: 'The timing comes from three Normal kills on the test realm.',
+    heroic: 'The timing comes from three Heroic kills on the test realm.',
+    mythic: 'The timing comes from two Mythic pulls on the test realm that got him down to 8%.',
   },
   drills: [blade, dispel, arrow, staff, hammer, beams],
   runs: fullRuns,
@@ -12270,9 +12287,9 @@ const m43 = (() => {
 const about = {
   levels: {
     finder: 'Nobody has logged it, so this comes from the numbers in the game data and the times from Normal. Mercurial Gemellus is not there, and after a Galactic Blast the next one is only twice as hard.',
-    normal: 'Timed after three kills, with 10, 12 and 22 players. Mercurial Gemellus is not there, a rip reaches four yards and not five, and the holes close after 45 seconds.',
-    heroic: 'Timed after two kills, with 12 and 23 players. The holes stay for a minute, and Mercurial Gemellus tries to silence the whole raid.',
-    mythic: 'Timed after the only kill in a public log. Marks tell you which star you have to be part of, a rip reaches seven yards, and the holes stay for two minutes.',
+    normal: 'The timing comes from three kills, with 10, 12 and 22 players. Mercurial Gemellus is not there, a rip reaches four yards and not five, and the holes close after 45 seconds.',
+    heroic: 'The timing comes from two kills, with 12 and 23 players. The holes stay for a minute, and Mercurial Gemellus tries to silence the whole raid.',
+    mythic: 'The timing comes from the only kill in a public log. Marks tell you which star you have to be part of, a rip reaches seven yards, and the holes stay for two minutes.',
   },
 
   /** What was measured on the test realm, on Heroic, and what the drills and the full runs do. */
@@ -13213,8 +13230,8 @@ const cindersDrill = {
   rounds: 4,
   action: 'Dispel',
   brief: [
-    'Astral Cinders burn several people at once, four of them here. At first you dispel them as fast as you can. Once Cosmic Invaders is broken, every dispel leaves Wrack on you, and until it is healed off no healing reaches you. Then it is one at a time, with the least health first.',
-    'Your own health goes down while a shell is around you. The more of them you have, the faster that goes, and three at once kill you. A name over somebody means that the other healer has them. Dispel goes to whoever is closest to you. Click or tap someone else to pick them.',
+    'Astral Cinders burn four of you at once. At first, dispel them as fast as you can. Once Cosmic Invaders is broken, every dispel leaves Wrack on you, and until it is healed off no healing reaches you. Then it is one at a time, with the least health first.',
+    'Your own health goes down while a shell is around you, faster with every shell, and three at once kill you. Skip anyone with a name over them: the other healer has them. Dispel goes to whoever is closest to you. Click or tap someone else to pick them.',
   ],
   levels: {
     mythic: 'This drill has four people on every difficulty. The only Mythic log, from December 11, had two at a time, and since December 15 the game data allows up to five. In the fight Psychic Sear also hits harder on Mythic.',
@@ -13403,8 +13420,8 @@ const oblivion = {
   rounds: 5,
   action: 'Interrupt',
   brief: [
-    'Mercurial Gemellus casts Silent Oblivion, which silences the whole raid. An interrupt stops it, but cuts him in two, and both halves start again. The raid does that once right away, so that there is more to hit at once. After that it lets those die that are almost dead, and interrupts the others as late as it can. That is where you come in.',
-    'The outer ring around a copy is its cast, and the red ring is how long it still lives. If the red one is shorter, leave it. If there is a name over it, somebody has it. The one that is left is yours: wait for the gold part of the cast. Interrupt goes to the copy closest to you. In the gold part you can also click or tap the one you want.',
+    'Silent Oblivion from Mercurial Gemellus silences the whole raid. An interrupt stops it, but cuts him in two, and both start again. So let a copy die if it is almost dead, and interrupt the others as late as you can.',
+    "A copy's outer ring is its cast, and the red ring is how long it lives. Leave it if the red ring is shorter, or if it has a name over it. The one left is yours: wait for the gold part of the cast. Interrupt goes to the closest copy, or click or tap the one you want.",
   ],
   levels: {
     finder: 'Mercurial Gemellus does not come on Raid Finder and Normal. This is how it goes on Heroic.',
@@ -14272,7 +14289,7 @@ const stars = {
   rounds: 3,
   fewer: { mythic: 5 },
   brief: [
-    'At full energy he makes copies of himself out of the way you stand. Somebody who is alone makes a small star, and four or more together make a big one. The raid needs all three patterns once, and the name of the one it wants now is at the top.',
+    'At full energy he makes copies of himself out of the way you stand. One person alone makes a small star, four or more together a big one. The raid needs all three patterns once, and the one it wants now is at the top.',
     'Cosmic Invaders: everyone is alone. Leader of the Swarm: group 1 stands together at its sign, and group 2 is alone. Two From One: both groups stand together, each at its own sign. Your group is under the room, and its sign is gold. When you have to be alone, get away from both signs.',
   ],
   levels: {
@@ -14547,9 +14564,9 @@ const gemellus = {
   cover: 'stars',
   levels: {
     finder: 'Nobody has logged this fight on Raid Finder yet, so this uses the numbers in the game data and the timing from Normal.',
-    normal: 'Timed after three Normal kills.',
-    heroic: 'Timed after two Heroic kills.',
-    mythic: 'Timed after the only Mythic kill in a public log.',
+    normal: 'The timing comes from three Normal kills on the test realm.',
+    heroic: 'The timing comes from two Heroic kills on the test realm.',
+    mythic: 'The timing comes from the only Mythic kill on the test realm in a public log.',
   },
   drills: [stars, rip, pulse, oblivion, cindersDrill, blastDrill],
   runs: fullRuns,
@@ -14567,8 +14584,8 @@ const about = {
   levels: {
     finder: 'A blow takes 60 of your 100 health in a dome and 70 in the last room. Nobody gets Void-Tempered, so in the drills everyone goes into every dome. In the full run two teams still take turns. There are fewer orbs, and pools fade after 30 seconds.',
     normal: 'A blow takes 60 of your 100 health in a dome and 70 in the last room, and there are fewer orbs. Pools fade after two minutes. In the game there are also 50 seconds from one dome to the next instead of 40.',
-    heroic: 'Timed after a kill. A blow takes 80 of your 100 health in a dome and 85 in the last room, and a pool is there to stay.',
-    mythic: 'Timed after a kill. Every blow in a dome is followed by one on the other half, and one blow kills you. Every pool sends out five Horrors, and the beams of the Echoes come about three seconds sooner.',
+    heroic: 'The timing comes from a kill. A blow takes 80 of your 100 health in a dome and 85 in the last room, and a pool is there to stay.',
+    mythic: 'The timing comes from a kill. Every blow in a dome is followed by one on the other half, and one blow kills you. Every pool sends out five Horrors, and the beams of the Echoes come about three seconds sooner.',
   },
 
   /** What was measured on the test realm, on Heroic, and what the drills and the full runs do. */
@@ -16559,9 +16576,9 @@ const kethrezar = {
   cover: 'dome',
   levels: {
     finder: 'Nobody has logged this fight on Raid Finder yet, so this uses the numbers in the game data and the timing from Normal.',
-    normal: 'Timed after three Normal pulls.',
-    heroic: 'Timed after a Heroic kill.',
-    mythic: 'Timed after a Mythic kill on the test realm.',
+    normal: 'The timing comes from three Normal pulls on the test realm.',
+    heroic: 'The timing comes from a Heroic kill on the test realm.',
+    mythic: 'The timing comes from a Mythic kill on the test realm.',
   },
   drills: [dome, fist, orbs, echoes, lastRoom],
   runs: fullRuns,
@@ -16579,7 +16596,7 @@ const about = {
   levels: {
     finder: 'Nobody could test it, so this comes from the numbers in the game data and the times from Heroic. Nobody leaves an echo, and tanks do not have to swap. In the fight any number of people in the circle makes the crystals brittle, and here it takes three.',
     normal: 'Nobody could test it, so this comes from the numbers in the game data and the times from Heroic. Nobody leaves an echo, and the Divebomb is a little weaker. The rest hits about as hard as on Heroic.',
-    heroic: 'Timed after seven pulls by four groups with 10 to 24 players. Four of them were kills. The testing schedule had this boss on Heroic only.',
+    heroic: 'The timing comes from seven pulls by four groups with 10 to 24 players. Four of them were kills. The testing schedule had this boss on Heroic only.',
     mythic: 'Nobody could test it, so this comes from the numbers in the game data and the times from Heroic. There are golems in some of the crystals, and an echo hits twice as hard.',
   },
 
@@ -17833,8 +17850,8 @@ const dive = {
   as: 'damage',
   rounds: 3,
   brief: [
-    'Crystals come down and stand around the hall. Nothing can harm them until they are brittle, and whatever still stands when he screeches hurts everyone. His blast through the tank makes everything in its line brittle, and those crystals glow. Stay out of that line.',
-    'Then he takes off and comes down on one of you. The circle around that person has to reach the crystals that are not glowing yet, with at least six people in it to share the blow. So the raid goes there together. If the circle is on you, stand on the side where the crystals are.',
+    'Crystals come down around the hall, and nothing can harm them until they are brittle. Whatever still stands when he screeches hurts everyone. His blast through the tank makes the crystals in its line brittle, and those glow. Stay out of that line.',
+    'Then he comes down on one of you. The circle around that person has to reach the crystals that are not glowing yet, with at least six people in it to share the blow. So the raid goes there together. If the circle is on you, stay with the raid, on the side where the crystals are.',
   ],
   levels: {
     finder: 'On World the crystals get brittle with any number of people in the circle. This drill still wants at least three of you in it, to share the blow.',
@@ -18014,15 +18031,15 @@ const fragmentWhy = {
 
 const fragmentsDrill = {
   id: 'fragments',
-  name: 'Full before he lands',
+  name: 'Heal above the mark',
   inGame: 'Falling Fragments and Divebomb',
   roles: ['healer'],
   as: 'healer',
   rounds: 3,
   action: 'Heal',
   brief: [
-    'At the end of every Sonic Blast pieces of the crystals hit a few of you. They lose health for 15 seconds in the fight, nine here, and they are slower. Before that is over he takes off, and his Divebomb costs each of them about half of a full bar.',
-    'So everyone who was hit needs more than the mark on the bar when he lands. Heal whoever has the least first, and go to the raid at the same time, because you have to be in the circle too. A name over somebody means that the other healer has them. You can heal once a second, and you need nearly all of that time, so press again just before it is ready. That counts too. Heal goes to whoever is closest to you. Click or tap someone else to pick them.',
+    'After every Sonic Blast, crystal pieces hit a few of you, and they keep losing health. His Divebomb then costs each about half a bar. Keep healing the lowest until he lands: all must be above the mark on their bar then.',
+    'Go to the raid while you heal, because you have to be in the circle too. Skip anyone with a name over them: the other healer has them. You can heal once a second, so press again just before it is ready. Heal goes to whoever is closest to you. Click or tap someone else to pick them.',
   ],
   levels: {
     finder: 'On World the pieces and the Divebomb are far weaker. Here they are as on Heroic, so that there is something to heal.',
@@ -18355,13 +18372,13 @@ const waveWhy = {
 
 const wave = {
   id: 'wave',
-  name: 'Alone twice',
+  name: 'Spread for both waves',
   inGame: 'Echo Assault',
   roles: ['damage', 'healer', 'tank'],
   rounds: 3,
   brief: [
-    'He sends a wave of sound through the hall. When it passes you, it goes off around you and hits everyone within six yards in the fight, four and a half here. So all of you spread out before the cast is over. The circle around you shows how much room you need.',
-    'About six seconds later it comes back from the walls, and you need the same room again. By then four of you have left an echo behind, right where they stood, and in this drill one of them is always yours. When the wave is back, an echo hits everything within twelve yards in the fight, eight here, so get out of all of them. The crystals stand in your way.',
+    'He sends a wave of sound through the hall. When it passes you, it goes off around you, so all of you spread out before the cast is over. The circle around you shows how much room you need.',
+    'About six seconds later it comes back from the walls, and you need the same room again. By then four of you have left an echo where they stood, and one of them is always yours. An echo reaches twice as far as you do, so get away from all of them. The crystals stand in your way.',
   ],
   levels: {
     finder: 'On World and Normal nobody leaves an echo. Find a place with enough room, and stay there until the wave is back.',
@@ -18667,7 +18684,7 @@ const noctinaxx = {
   levels: {
     finder: 'World is what this boss has instead of Raid Finder. It was never open for testing, so this uses the numbers in the game data and the timing from Heroic.',
     normal: 'This boss was never open for testing on Normal, so this uses the numbers in the game data and the timing from Heroic.',
-    heroic: 'Timed after seven Heroic pulls by four groups. Four of them were kills.',
+    heroic: 'The timing comes from seven Heroic pulls on the test realm, by four groups. Four of them were kills.',
     mythic: 'This boss was never open for testing on Mythic, so this uses the numbers in the game data and the timing from Heroic.',
   },
   drills: [wave, dive, fragmentsDrill, blast],
@@ -18686,7 +18703,7 @@ const about = {
   levels: {
     finder: 'The same as on Normal, but a thread does less than half the damage.',
     normal: 'Ghosts come four at a time instead of six. Every interrupted Phantasm hurts the raid about 40% less, and the bursts do not add up. So nobody has to kick in order.',
-    heroic: "Timed after a kill. In the game, the vision with Turalyon also has Light's Hammer, which no drill covers.",
+    heroic: "The timing comes from a kill. In the game, the vision with Turalyon also has Light's Hammer, which no drill covers.",
     mythic: 'An empty rift turns into a Black Hole after five seconds. Threads do nearly twice the damage and cross the room while you wait to kick, and tanks have less time to taunt. No Mythic log of the current version reaches stage two, so that part is timed like Heroic. Mechanics that only exist on Mythic are not in any drill.',
   },
 
@@ -20418,7 +20435,7 @@ const oracle = {
   levels: {
     finder: 'Nobody has logged this fight on Raid Finder yet. The drills use the times from Normal, and the damage of the threads from the game data.',
     normal: 'Fewer ghosts than on Heroic, and nobody has to kick in order. The rest is nearly the same.',
-    heroic: 'Timed after a Heroic kill.',
+    heroic: 'The timing comes from a Heroic kill on the test realm.',
     mythic: 'Empty rifts last five seconds, and threads cross the room while you kick. No Mythic log of the current version reaches stage two, so that part is timed like Heroic.',
   },
   drills: [rifts, phantasms, beam, mindCrush, ghosts, discharge],
@@ -20436,9 +20453,9 @@ const m82 = (() => {
 const about = {
   levels: {
     finder: 'Nobody has logged it, so this comes from the numbers in the game data. The rounds for the cannons do not seem to be there at all, and the stars leave nothing behind.',
-    normal: 'Timed after four kills. The stars leave no patches, nothing shoots at the carriers, and the dome does not protect him.',
-    heroic: 'Timed after the only kill in a public log. The stars leave patches that stay, and Winged Horrors spit at the carriers.',
-    mythic: 'Timed after four tries by two raids, down to 39%. Nobody has logged a kill. The Oracle joins in and throws strands across the dome, and every formation that breaks hurts the whole raid.',
+    normal: 'The timing comes from four kills. The stars leave no patches, nothing shoots at the carriers, and the dome does not protect him.',
+    heroic: 'The timing comes from the only kill in a public log. The stars leave patches that stay, and Winged Horrors spit at the carriers.',
+    mythic: 'The timing comes from four tries by two raids, down to 39%. Nobody has logged a kill. The Oracle joins in and throws strands across the dome, and every formation that breaks hurts the whole raid.',
   },
 
   /** What was measured on the test realm, on Heroic, and what the drills and the full runs do. */
@@ -22027,8 +22044,8 @@ const carry = {
   roles: ['damage', 'healer'],
   rounds: 3,
   brief: [
-    'Both cannons open at the same time, and you load one of them. Run to the cache in the lower corner on the bright side, take one of the three rounds, and bring it up to the cannon. To swap the one in your hands, stand still on another one. A formation sets it off when you touch it, and so does the orb that a Winged Horror spits at you. Somebody steps in its way, so stop behind them until it is gone.',
-    "Before his beam the raid needs the Aegisguard, which makes the dome. The other carrier's round has its name over their head. If they have the dome, or the beam is still far away, bring the one that is left.",
+    'Both cannons open at once, and you load one. Take a round from the cache in the lower corner on the bright side, and bring it up to the cannon. To swap it, stand still on another one. A formation sets it off, and so does the orb of a Winged Horror, so stop behind whoever steps in its way.',
+    "The raid needs the Aegisguard before his beam, because it makes the dome. The other carrier's round is named over their head. If they have the dome, or the beam is still far away, bring the one that is left.",
   ],
   levels: {
     finder: 'There is no cache on Raid Finder, and nobody has to carry anything. This is how it goes on Normal, where nothing shoots at you.',
@@ -22832,9 +22849,9 @@ const vixilath = {
   cover: 'carry',
   levels: {
     finder: 'Nobody has logged this fight on Raid Finder yet, so this uses the numbers in the game data and the timing from Normal.',
-    normal: 'Timed after four Normal kills.',
-    heroic: 'Timed after the only Heroic kill in a public log.',
-    mythic: 'Nobody has killed him on Mythic in a public log. Timed after the longest tries.',
+    normal: 'The timing comes from four Normal kills on the test realm.',
+    heroic: 'The timing comes from the only Heroic kill on the test realm in a public log.',
+    mythic: 'Nobody has killed him on Mythic in a public log. The timing comes from the longest tries on the test realm.',
   },
   drills: [carry, star, breaker, dome, slamDrill, beam],
   runs: fullRuns,
@@ -22869,7 +22886,7 @@ const NAME = 'Boss Drills';
 const MAKER = 'riles22';
 
 /** Filled in by `build.mjs`: six letters and digits that change whenever a drill, a text on the page or its look does. */
-const VERSION = '06d494';
+const VERSION = '97878d';
 return { NAME, MAKER, VERSION };
 })();
 
@@ -22982,13 +22999,19 @@ return { origin, about };
 
 // src/app/address.js
 const m97 = (() => {
-const { LEVELS, ROLES } = m16;
+const { LEVELS, ownVersion, ROLES } = m16;
 // The part of the address after the #: a boss, then in any order a difficulty, a role and a drill, as
 // in #oracle/heroic/rifts. Whatever is missing is what was picked last, but a boss without a role
 // shows the drills for all of them.
 
 
 const linkTo = (boss, ...rest) => `#${[boss.id, ...rest.filter(Boolean)].join('/')}`;
+
+/**
+ * To a drill, for whoever plays as `role`. If the drill has a version for one role, the address says whose this
+ * is, so whoever gets it from the address bar plays the same.
+ */
+const linkToDrill = (boss, difficulty, drill, role) => linkTo(boss, difficulty, ownVersion(drill, difficulty) && role, drill.id);
 
 function readAddress(hash, bosses) {
   const [first, ...rest] = hash.replace(/^#/, '').split('/');
@@ -23002,7 +23025,7 @@ function readAddress(hash, bosses) {
     drill: (boss && [...boss.drills, ...boss.runs].find((d) => rest.includes(d.id))) ?? null,
   };
 }
-return { linkTo, readAddress };
+return { linkTo, linkToDrill, readAddress };
 })();
 
 // src/app/pictures.js
@@ -26829,6 +26852,9 @@ function cardText({ boss, drill, difficulty, who, result, tries, link }) {
 const plainText = (c) =>
   [`${c.title} (${c.boss}): ${c.how.toLowerCase()} ${c.when}.`, c.link].filter(Boolean).join('\n');
 
+/** Where the page is, short enough to type. */
+const placeOf = (link) => link.replace(/^https?:\/\//, '').replace(/[?#].*$/, '').replace(/\/(index\.html)?$/, '');
+
 /** The same as a picture: the room at the moment of passing, with its ring lit. */
 function drawCard(world, c) {
   const canvas = document.createElement('canvas');
@@ -26858,7 +26884,8 @@ function drawCard(world, c) {
   write(c.boss, 174, 28, '#c3d0cb');
   write(c.how, 250, 34, ink.lit);
   write(c.when.replace(/^on/, 'On'), 290, 28, '#c3d0cb');
-  write(NAME, HEIGHT - 44, 24, ink.cream);
+  write(NAME, HEIGHT - (c.link ? 74 : 44), 24, ink.cream);
+  if (c.link) write(placeOf(c.link), HEIGHT - 42, 22, '#c3d0cb');
   return canvas;
 }
 
@@ -26877,7 +26904,7 @@ async function sharePicture(canvas, name) {
     return 'Saved to your downloads';
   }
 }
-return { cardText, plainText, drawCard, sharePicture };
+return { cardText, plainText, placeOf, drawCard, sharePicture };
 })();
 
 // src/app/stage.js
@@ -27194,6 +27221,12 @@ function addRun(boss, drill, difficulty, result, role = null) {
   return (result.hits ? r.firstPass : r.firstClean) ?? r.tries;
 }
 
+/** Whether somebody has played anything here yet. */
+function anyTries() {
+  read();
+  return Object.values(data).some((kept) => kept?.tries > 0);
+}
+
 /** What was picked in this tab. A new one begins with what was picked last in any of them. */
 let mine = null;
 
@@ -27213,7 +27246,7 @@ function choose(picked) {
   Object.assign(data, picked);
   save();
 }
-return { record, addRun, chosen, choose };
+return { record, addRun, anyTries, chosen, choose };
 })();
 
 // src/app/trouble.js
@@ -27266,7 +27299,7 @@ const m116 = (() => {
 const { levelName, levelNote, LEVELS, ownVersion, PLAYERS } = m16;
 const { roundsOf } = m3;
 const { origin } = m96;
-const { linkTo } = m97;
+const { linkTo, linkToDrill } = m97;
 const { cardText, drawCard, plainText, sharePicture } = m112;
 const { copyText, el, report } = m95;
 const { Stage } = m113;
@@ -27276,6 +27309,8 @@ const { troubleText } = m115;
 const onTouch = () => matchMedia('(pointer: coarse)').matches;
 /** The same rule as in the stylesheet: the words go under the room, not next to it. */
 const stacked = () => matchMedia('(max-width: 899px), (pointer: coarse)').matches;
+/** Windows in which the words would push the Start button out of sight. There it comes before them. */
+const TIGHT = '(max-width: 1399px), (pointer: coarse), (max-height: 999px)';
 const online = () => location.protocol.startsWith('http');
 const setWidth = (node, share) => (node.style.transform = `scaleX(${Math.min(1, Math.max(0, share))})`);
 const setText = (node, text) => {
@@ -27444,7 +27479,7 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
   const levels = el(
     'nav.levels',
     { 'aria-label': 'Difficulty' },
-    Object.keys(LEVELS).map((id) => el('a', { href: linkTo(boss, id, asked, drill.id), ...(id === difficulty && { 'aria-current': 'true' }) }, levelName(boss, id))),
+    Object.keys(LEVELS).map((id) => el('a', { href: asked ? linkTo(boss, id, asked, drill.id) : linkToDrill(boss, id, drill, picked), ...(id === difficulty && { 'aria-current': 'true' }) }, levelName(boss, id))),
   );
 
   /** Calls off the picture of this drill, if it is not there yet. */
@@ -27469,6 +27504,28 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
     panel.replaceChildren(...content.flat().filter(Boolean));
   }
 
+  /** The buttons to begin with, and whatever comes after them where there is space for the words first. */
+  let start = null;
+  let after = [];
+  const tight = matchMedia(TIGHT);
+  const place = () => (tight.matches ? panel.prepend(start) : panel.append(start, ...after));
+  const replace = () => {
+    if (node.dataset.state !== 'brief') return;
+    const focus = document.activeElement;
+    place();
+    // Whatever moves loses the focus.
+    if (panel.contains(focus)) focus.focus({ preventScroll: true });
+  };
+  tight.addEventListener('change', replace);
+
+  /** Under each other, the picture is small, and labels would hide most of it. This is asked whenever it is drawn. */
+  const still = {
+    done: 0,
+    get bare() {
+      return stacked();
+    },
+  };
+
   function brief() {
     const move = onTouch() ? 'Move with the pad, or touch the floor where you want to go.' : 'Move with WASD, the arrow keys, or by clicking the floor.';
     const act = actions(drill, role, difficulty).join(' and ').toLowerCase();
@@ -27476,6 +27533,8 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
     const end = !onTouch() && ' Escape stops.';
     const share = button(`Copy link to this ${drill.parts ? 'run' : 'drill'}`, () => copyText(address).then((ok) => report(share, ok ? 'Copied' : 'Could not copy')), '.quiet');
     const note = levelNote(drill, difficulty, role);
+    start = el('.buttons', {}, button('Start', () => play()), button('Watch it done right', () => play({ demo: true }), '.plain'));
+    after = [steps?.node, online() && share].filter(Boolean);
     steps?.mark(0);
     state(
       'brief',
@@ -27484,13 +27543,12 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
       levels,
       note && el('p.level', {}, note),
       el('p.how', {}, move, how, end),
-      el('.buttons', {}, button('Start', () => play()), button('Watch it done right', () => play({ demo: true }), '.plain')),
-      steps?.node,
-      online() && share,
+      after,
     );
+    place();
     stage.stop();
     drop();
-    drop = picture((world) => stage.still(world, { done: 0 }));
+    drop = picture((world) => stage.still(world, still));
   }
 
   /** The end of a run, however it went. Under it is a way to say that the drill is wrong and not you. */
@@ -27604,18 +27662,18 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
     image.setAttribute('role', 'img');
     image.setAttribute('aria-label', plainText(card));
     const copyImage = button('Copy picture', () => sharePicture(image, drill.id).then((done) => report(copyImage, done)), '.plain');
-    const copyWords = button('Copy text', () => copyText(plainText(card)).then((ok) => report(copyWords, ok ? 'Copied' : 'Could not copy')), '.plain');
+    const copyWords = button(card.link ? 'Copy result and link' : 'Copy result', () => copyText(plainText(card)).then((ok) => report(copyWords, ok ? 'Copied' : 'Could not copy')), '.plain');
     ending(
       'passed',
       run,
       el('h2', {}, card.how),
-      el('p', {}, 'Paste the card into Discord if your raid leader asked for it.'),
+      el('p', {}, 'Paste it into Discord if your raid leader asked for it.'),
       el('.card', {}, image),
-      el('.buttons', {}, copyImage, copyWords),
+      el('.buttons', {}, copyWords, copyImage),
       el(
         '.buttons',
         {},
-        next && el('a.button.plain', { href: linkTo(boss, difficulty, next.id) }, `Next: ${next.name}`),
+        next && el('a.button.plain', { href: linkToDrill(boss, difficulty, next, picked) }, `Next: ${next.name}`),
         button('Play again', () => play(), '.plain'),
       ),
     );
@@ -27642,6 +27700,7 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
       drop();
       stage.close();
       removeEventListener('keydown', keys);
+      tight.removeEventListener('change', replace);
     },
   };
 }
@@ -27654,12 +27713,12 @@ const { bosses } = m93;
 const { levelName, LEVELS, PLAYERS, ROLES } = m16;
 const { NAME } = m94;
 const { about, origin } = m96;
-const { linkTo, readAddress } = m97;
+const { linkTo, linkToDrill, readAddress } = m97;
 const { copyText, el, report } = m95;
 const { picture } = m98;
 const { practice } = m116;
 const { Stage } = m113;
-const { choose, chosen, record } = m114;
+const { anyTries, choose, chosen, record } = m114;
 
 const suits = (who) => (drill) => !who || drill.roles.includes(who);
 
@@ -27675,6 +27734,15 @@ function plate({ href, boss, drill, passed = false, plates }, ...words) {
 const closing = (plates) => () => plates.forEach((close) => close());
 
 // The first page ---------------------------------------------------------------------------------
+
+const HEADLINE = 'Practice WoW raid mechanics before raid night';
+
+/** Something to begin with, for whoever has not played yet. Its name says what to do, and it is for every role. */
+function first(difficulty) {
+  const boss = bosses.find((b) => b.id === 'oracle');
+  const drill = boss.drills.find((d) => d.id === 'beam');
+  return el('p.first', {}, 'New here? ', el('a.button', { href: linkTo(boss, difficulty, drill.id) }, `Try "${drill.name}"`));
+}
 
 function home() {
   const { difficulty, role } = chosen();
@@ -27694,12 +27762,13 @@ function home() {
   const node = el(
     '.front',
     {},
-    el('h1', {}, 'Learn a boss before raid night'),
-    el('p.lead', {}, 'Short drills, one mechanic at a time, then a full run that puts them together for your role.'),
+    el('h1', {}, HEADLINE),
+    el('p.lead', {}, 'Pick a boss and play the mechanics one at a time, then put them together in a full run for your role. A drill takes under a minute, and you can send your raid a link to it.'),
+    !anyTries() && first(difficulty),
     origin(),
     raids.map((raid) => [el('h2', {}, raid), el('ul.plates.bosses', {}, bosses.filter((boss) => boss.raid === raid).map(card))]).flat(),
   );
-  return { node, title: raids.join(' and '), close: closing(plates) };
+  return { node, title: HEADLINE, close: closing(plates) };
 }
 
 // The drills of one boss ------------------------------------------------------------------------
@@ -27717,7 +27786,7 @@ function list(boss, difficulty, who) {
         const { passed: times, clean } = record(boss, drill, difficulty, who);
         const only = !drill.parts && drill.roles.length < Object.keys(ROLES).length;
         return plate(
-          { href: linkTo(boss, difficulty, drill.id), boss, drill, passed: times > 0, plates },
+          { href: linkToDrill(boss, difficulty, drill, who), boss, drill, passed: times > 0, plates },
           el('span.name', {}, drill.name),
           only && el('span.only', {}, `For ${drill.roles.map((r) => PLAYERS[r]).join(' and ')}`),
           times > 0 && el('span.done', {}, clean ? 'Passed without a hit' : 'Passed'),
@@ -27757,7 +27826,7 @@ function list(boss, difficulty, who) {
       {},
       shelf(drills),
       el('h2', {}, 'Full runs'),
-      el('p.lead', {}, 'The drills for your role in one run, in the order of the fight. It takes a minute or two.'),
+      el('p.lead', {}, 'The drills for your role in one run, in the order of the fight. It takes a minute or two, because it skips the quiet time and some of the mechanics.'),
       shelf(boss.runs.filter(suits(who))),
     ),
   );

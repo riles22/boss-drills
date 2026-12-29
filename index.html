@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvbFYKDgOQ0MUuQF6F12xrarVnElmdsKxLZ4XrxteYo='; style-src 'sha256-XsjQ5J/n7WqrToW8YZu59ZdtnEc3w/RoCNPyo7unID0='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KiuFsVfMSfE4j6eFTbFD6Afa/P3L2NCSKaIEJES6JNE='; style-src 'sha256-XsjQ5J/n7WqrToW8YZu59ZdtnEc3w/RoCNPyo7unID0='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Short practice drills for World of Warcraft raid bosses, one mechanic at a time. Play them in your browser, with nothing to install.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Boss Drills">
 <meta property="og:title" content="Boss Drills: practice WoW raid mechanics">
 <meta property="og:description" content="Short practice drills for World of Warcraft raid bosses, one mechanic at a time. Play them in your browser, with nothing to install.">
 <meta property="og:url" content="https://riles22.github.io/boss-drills/">
@@ -966,12 +967,12 @@ thead th {
 <body>
 <header>
 <a class="home" href="#">Boss Drills</a>
-<a href="#about">About these drills</a>
+<a class="more" href="#about">About these drills</a>
 </header>
 <main></main>
 <noscript><p>These drills need JavaScript to run.</p></noscript>
 <footer>
-<p>Made by <b>riles22</b> &nbsp;·&nbsp; Boss Drills &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; Version afcf8d</p>
+<p>Made by <b>riles22</b> &nbsp;·&nbsp; Boss Drills &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; Version 8f26d2</p>
 <p>Your progress stays in this browser. The page sends nothing anywhere.</p>
 <p>World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. This is a fan-made site, not affiliated with or endorsed by Blizzard Entertainment.</p>
 </footer>
@@ -9266,7 +9267,7 @@ const stomp = {
     pool: poolWhy,
   },
 
-  preview: { seed: 3, at: 10 },
+  preview: { seed: 3, at: 13 },
 };
 return { dumps, quake, turn, watchTanks, stompFacts, playStomp, stomp };
 })();
@@ -9468,7 +9469,7 @@ const fullRuns = [
       asTank(part(holdOne, apart, at({ stomped: 2 }))),
     ],
     why: { ...stomp.why, ...reboundDrill.why, ...apart.why },
-    preview: { seed: 1, at: 12 },
+    preview: { seed: 1, at: 70 },
   }),
 ];
 return { fullRuns };
@@ -13010,7 +13011,7 @@ const blastWhy = {
 
 const blastDrill = {
   id: 'blast',
-  name: 'Let it throw you inward',
+  name: 'Let it throw you onto free floor',
   inGame: 'Galactic Blast',
   roles: ['tank'],
   as: 'tank',
@@ -18641,7 +18642,7 @@ const fullRuns = [
       part(waving, wave, at({ crystals: SOME })),
     ],
     why: { ...dive.why, ...wave.why },
-    preview: { seed: 1, at: 18 },
+    preview: { seed: 1, at: 28 },
   }),
   fullRun('healer', {
     setup,
@@ -22618,7 +22619,7 @@ const star = {
 
   why: starWhy,
 
-  preview: { seed: 2, at: 16 },
+  preview: { seed: 7, at: 16 },
 };
 return { inTheWay, spots, nextSpot, collide, starFacts, playStar, starWhy, star };
 })();
@@ -22918,12 +22919,77 @@ const NAME = 'Boss Drills';
 const MAKER = 'riles22';
 
 /** Filled in by `build.mjs`: six letters and digits that change whenever a drill, a text on the page or its look does. */
-const VERSION = 'afcf8d';
+const VERSION = '8f26d2';
 return { NAME, MAKER, VERSION };
 })();
 
-// src/app/el.js
+// src/app/address.js
 const m95 = (() => {
+const { LEVELS, ownVersion, ROLES } = m16;
+// Where everything is. On the site a drill has a folder of its own, as in oracle/rifts/?heroic/healer, because
+// whoever shows a link in a chat never gets to see what is behind a #, and Discord even drops it from the title that
+// people click. Such a folder only holds the words and the picture for that, and sends people on to the page itself,
+// as in #oracle/rifts/heroic/healer. The page can read that as well: a boss, then in any order a difficulty, a role
+// and a drill. A page that only lives on this computer has nothing else. Whatever is missing is what was picked
+// last, but a boss without a role shows the drills for all.
+
+
+/** What stands behind the ? of a link. */
+const ASKED = [...Object.keys(LEVELS), ...Object.keys(ROLES)];
+const isAsked = (id) => ASKED.includes(id);
+
+/** The same out of a link that somebody has sent on. Some apps write %2F for the slash, and some add something of their own. */
+const askedIn = (query) => query.replace(/%2f/gi, '/').split(/[^a-z]+/).filter(isAsked);
+
+/** The links of a page in the folder `root`, or of one on this computer if that is null. */
+const linksOf = (root) => ({
+  home: () => root ?? '#',
+  about: (section) => `${root ?? ''}#${['about', section].filter(Boolean).join('/')}`,
+  to(boss, ...rest) {
+    const all = [boss.id, ...rest.filter(Boolean)];
+    if (root === null) return `#${all.join('/')}`;
+    const folders = all.filter((id) => !isAsked(id)).map((id) => `${id}/`);
+    const more = all.filter(isAsked).join('/');
+    return `${root}${folders.join('')}${more && `?${more}`}`;
+  },
+});
+
+/** The other way round: what the page reads, from the folders below its own one and from what is behind the ? and the #. */
+const hashOf = (folders, query, hash) =>
+  `#${[...folders.split('/').filter((part) => part !== 'index.html'), hash.replace(/^#/, ''), ...askedIn(query)].filter(Boolean).join('/')}`;
+
+/** The folder that the page itself is in. This is asked before anybody goes anywhere. */
+const here = globalThis.location;
+const ROOT = here?.protocol.startsWith('http') ? new URL('.', here.href).href : null;
+
+const links = linksOf(ROOT);
+const linkHome = links.home;
+const linkToAbout = links.about;
+const linkTo = links.to;
+
+/**
+ * To a drill, for whoever plays as `role`. If the drill has a version for one role, the address says whose this
+ * is, so whoever gets it from the address bar plays the same.
+ */
+const linkToDrill = (boss, difficulty, drill, role) => linkTo(boss, difficulty, ownVersion(drill, difficulty) && role, drill.id);
+
+function readAddress(hash, bosses) {
+  const [first, ...rest] = hash.replace(/^#/, '').split('/');
+  const boss = bosses.find((b) => b.id === first) ?? null;
+  return {
+    page: boss ? 'boss' : first === 'about' ? 'about' : 'home',
+    boss,
+    section: rest[0] ?? null,
+    difficulty: rest.find((s) => Object.hasOwn(LEVELS, s)) ?? null,
+    role: rest.find((s) => Object.hasOwn(ROLES, s)) ?? null,
+    drill: (boss && [...boss.drills, ...boss.runs].find((d) => rest.includes(d.id))) ?? null,
+  };
+}
+return { ASKED, linksOf, hashOf, ROOT, linkHome, linkToAbout, linkTo, linkToDrill, readAddress };
+})();
+
+// src/app/el.js
+const m96 = (() => {
 
 /** Builds an element: el('p.tip', { id: 'x', onclick: go }, 'text', another). */
 function el(spec, props, ...kids) {
@@ -22967,17 +23033,18 @@ return { el, copyText, report };
 })();
 
 // src/app/about.js
-const m96 = (() => {
+const m97 = (() => {
 const { bosses } = m93;
 const { levelName, LEVELS } = m16;
 const { NAME } = m94;
-const { el } = m95;
+const { linkToAbout } = m95;
+const { el } = m96;
 
 const p = (text) => el('p', {}, text);
 
 /** Goes wherever a link can lead, because nobody who gets one reads this page first. */
 const origin = (...more) =>
-  el('p.origin', {}, 'Built from the 12.2 test realm and not checked in the raid yet, so details can still change. ', el('a', { href: '#about/sources' }, 'Where the details come from'), ...more);
+  el('p.origin', {}, 'Built from the 12.2 test realm and not checked in the raid yet, so details can still change. ', el('a', { href: linkToAbout('sources') }, 'Where the details come from'), ...more);
 
 const table = (head, rows) =>
   el(
@@ -23027,37 +23094,6 @@ function about(id) {
   return { node, title: 'About these drills' };
 }
 return { origin, about };
-})();
-
-// src/app/address.js
-const m97 = (() => {
-const { LEVELS, ownVersion, ROLES } = m16;
-// The part of the address after the #: a boss, then in any order a difficulty, a role and a drill, as
-// in #oracle/heroic/rifts. Whatever is missing is what was picked last, but a boss without a role
-// shows the drills for all of them.
-
-
-const linkTo = (boss, ...rest) => `#${[boss.id, ...rest.filter(Boolean)].join('/')}`;
-
-/**
- * To a drill, for whoever plays as `role`. If the drill has a version for one role, the address says whose this
- * is, so whoever gets it from the address bar plays the same.
- */
-const linkToDrill = (boss, difficulty, drill, role) => linkTo(boss, difficulty, ownVersion(drill, difficulty) && role, drill.id);
-
-function readAddress(hash, bosses) {
-  const [first, ...rest] = hash.replace(/^#/, '').split('/');
-  const boss = bosses.find((b) => b.id === first) ?? null;
-  return {
-    page: boss ? 'boss' : first === 'about' ? 'about' : 'home',
-    boss,
-    section: rest[0] ?? null,
-    difficulty: rest.find((s) => Object.hasOwn(LEVELS, s)) ?? null,
-    role: rest.find((s) => Object.hasOwn(ROLES, s)) ?? null,
-    drill: (boss && [...boss.drills, ...boss.runs].find((d) => rest.includes(d.id))) ?? null,
-  };
-}
-return { linkTo, linkToDrill, readAddress };
 })();
 
 // src/app/pictures.js
@@ -26999,16 +27035,16 @@ const { placeHints } = m103;
 const { gapLine, healLine, painters, phantasmSize } = m112;
 const { ally, boss, you } = m105;
 
-/** What it takes to draw on a square canvas `size` pixels wide. */
-function makeView(size, dpr = 1) {
+/** What it takes to draw on a square canvas `size` pixels wide, with a `margin` for whatever sticks out of the room. */
+function makeView(size, dpr = 1, margin = 0) {
   const floor = document.createElement('canvas');
   floor.width = floor.height = Math.round(size * dpr);
-  return { size, dpr, floor, shown: null, t: 0, x: 0, y: 0, s: 1 };
+  return { size, dpr, margin, floor, shown: null, t: 0, x: 0, y: 0, s: 1 };
 }
 
 /** Points the view at what the world shows: `s` is pixels per yard, `x` and `y` the middle. */
 function aim(v, { x, y, r }) {
-  Object.assign(v, { x, y, s: v.size / 2 / (r + RIM) });
+  Object.assign(v, { x, y, s: (v.size / 2 - v.margin) / (r + RIM) });
 }
 
 /** From here on, one unit on the canvas is one yard of the room. */
@@ -27952,10 +27988,10 @@ const m119 = (() => {
 const { levelName, levelNote, LEVELS, ownVersion, PLAYERS } = m16;
 const { roundsOf } = m3;
 const { canPlay, hush, play: sound, rest, wake } = m100;
-const { origin } = m96;
-const { linkTo, linkToDrill } = m97;
+const { origin } = m97;
+const { linkTo, linkToDrill, ROOT } = m95;
 const { cardText, drawCard, plainText, sharePicture } = m114;
-const { copyText, el, report } = m95;
+const { copyText, el, report } = m96;
 const { Stage } = m116;
 const { addRun, setSound, soundOn } = m117;
 const { troubleText } = m118;
@@ -27965,7 +28001,6 @@ const onTouch = () => matchMedia('(pointer: coarse)').matches;
 const stacked = () => matchMedia('(max-width: 899px), (pointer: coarse)').matches;
 /** Windows in which the words would push the Start button out of sight. There it comes before them. */
 const TIGHT = '(max-width: 1399px), (pointer: coarse), (max-height: 999px)';
-const online = () => location.protocol.startsWith('http');
 const setWidth = (node, share) => (node.style.transform = `scaleX(${Math.min(1, Math.max(0, share))})`);
 const setText = (node, text) => {
   if (node.textContent !== text) node.textContent = text;
@@ -28188,7 +28223,8 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
       el('a', { href: linkTo(boss, difficulty, other, drill.id) }, role === special ? 'Go to the one for everyone else' : 'Go to that one'),
     );
   const who = special && (role === special ? `for ${PLAYERS[special]}` : 'for everyone else');
-  const address = new URL(linkTo(boss, difficulty, special && role, drill.id), location.href).href;
+  /** Nobody else can open a page that only lives on this computer. */
+  const link = ROOT && linkTo(boss, difficulty, special && role, drill.id);
 
   function state(name, ...content) {
     node.dataset.state = name;
@@ -28222,10 +28258,10 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
     const act = actions(drill, role, difficulty).join(' and ').toLowerCase();
     const how = act && ` ${act[0].toUpperCase()}${act.slice(1)} with ${onTouch() ? 'the round button' : 'Space'}.`;
     const end = !onTouch() && (volume ? ' Escape stops, and M turns the sound off or on.' : ' Escape stops.');
-    const share = button(`Copy link to this ${drill.parts ? 'run' : 'drill'}`, () => copyText(address).then((ok) => report(share, ok ? 'Copied' : 'Could not copy')), '.quiet');
+    const share = button(`Copy link to this ${drill.parts ? 'run' : 'drill'}`, () => copyText(link).then((ok) => report(share, ok ? 'Copied' : 'Could not copy')), '.quiet');
     const note = levelNote(drill, difficulty, role);
     start = el('.buttons', {}, button('Start', () => play()), button('Watch it done right', () => play({ demo: true }), '.plain'));
-    after = [steps?.node, online() && share].filter(Boolean);
+    after = [steps?.node, link && share].filter(Boolean);
     steps?.mark(0);
     state(
       'brief',
@@ -28246,7 +28282,7 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
   /** The end of a run, however it went. Under it is a way to say that the drill is wrong and not you. */
   const ending = (name, run, ...content) => {
     const copy = button('Something not right? Copy report', () => {
-      const text = troubleText({ boss, drill, difficulty, role, link: online() ? address : null, ...run });
+      const text = troubleText({ boss, drill, difficulty, role, link, ...run });
       copyText(text).then((ok) => report(copy, ok ? 'Copied. Paste it where you got the link' : 'Could not copy'));
     }, '.quiet');
     state(name, ...content, copy);
@@ -28353,7 +28389,7 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
       return;
     }
 
-    const card = cardText({ boss, drill, difficulty, who, result, tries, link: online() ? address : null });
+    const card = cardText({ boss, drill, difficulty, who, result, tries, link });
     const image = drawCard(w, card);
     image.setAttribute('role', 'img');
     image.setAttribute('aria-label', plainText(card));
@@ -28411,9 +28447,9 @@ const m120 = (() => {
 const { bosses } = m93;
 const { levelName, LEVELS, PLAYERS, ROLES } = m16;
 const { NAME } = m94;
-const { about, origin } = m96;
-const { linkTo, linkToDrill, readAddress } = m97;
-const { copyText, el, report } = m95;
+const { about, origin } = m97;
+const { hashOf, linkHome, linkTo, linkToAbout, linkToDrill, readAddress, ROOT } = m95;
+const { copyText, el, report } = m96;
 const { picture } = m98;
 const { practice } = m119;
 const { Stage } = m116;
@@ -28516,9 +28552,9 @@ function list(boss, difficulty, who) {
         ),
       ),
       passed > 0 && el('p.tally', {}, passed === drills.length ? `All ${drills.length} passed on ${levelName(boss, difficulty)}` : `${passed} of ${drills.length} passed on ${levelName(boss, difficulty)}`),
-      el('p.lead', {}, `${boss.levels[difficulty]} `, el('a', { href: `#about/${boss.id}` }, 'How the difficulties differ')),
+      el('p.lead', {}, `${boss.levels[difficulty]} `, el('a', { href: linkToAbout(boss.id) }, 'How the difficulties differ')),
       origin(),
-      location.protocol.startsWith('http') && share,
+      ROOT && share,
     ),
     el(
       '.shelf',
@@ -28561,10 +28597,26 @@ function open({ page, boss, drill, ...asked }) {
 const app = document.querySelector('main');
 let screen = null;
 let where = null;
+let shown = null;
+
+/** What the address asks for, and how a link to that looks. */
+function wanted() {
+  const address = readAddress(ROOT ? hashOf(location.href.slice(ROOT.length).replace(/[?#].*$/, ''), location.search, location.hash) : location.hash, bosses);
+  const { page, boss, drill, difficulty, role, section } = address;
+  return { address, link: page === 'about' ? linkToAbout(section) : boss ? linkTo(boss, difficulty, role, drill?.id) : linkHome() };
+}
 
 function show() {
-  const address = readAddress(location.hash, bosses);
+  const { address, link } = wanted();
   const { page, boss, drill, section } = address;
+  // Whoever copies it from the top of the browser gets the one with a preview, too. Inside some other page Safari
+  // may not allow that, and then the address stays as it is.
+  try {
+    if (ROOT && location.href !== link) history.replaceState(null, '', link);
+  } catch {}
+  // Going back can be reported twice, and nobody wants to begin again where they are already.
+  if (link === shown) return;
+  shown = link;
   // With another difficulty or role it is still the same page, so nobody has to find their place again.
   const now = [page, boss?.id, drill?.id, page === 'about' && section].join();
   const same = now === where;
@@ -28582,6 +28634,24 @@ function show() {
   if (page === 'about' && section) document.getElementById(section)?.scrollIntoView();
 }
 
+/**
+ * On the site, a link to another place on it opens right here, without loading anything. With a key held down or
+ * another button the browser does what it always does, and gets there through the folder of that place.
+ */
+function follow(e) {
+  const link = e.target.closest?.('a')?.getAttribute('href');
+  if (!link?.startsWith(ROOT) || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  if (link !== location.href) history.pushState(null, '', link);
+  e.preventDefault();
+  show();
+}
+
+if (ROOT) {
+  document.querySelector('.home').setAttribute('href', linkHome());
+  document.querySelector('.more').setAttribute('href', linkToAbout());
+  addEventListener('click', follow);
+}
+addEventListener('popstate', show);
 addEventListener('hashchange', show);
 show();
 })();

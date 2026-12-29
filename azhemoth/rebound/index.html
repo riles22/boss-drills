@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-96v6J3FbzY3ofI7ZAeuvYJGxkhv5NXbNWp1nKUepfN4='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A World of Warcraft boss drill for every role. It takes under a minute in your browser, with nothing to install.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Boss Drills">
+<meta property="og:title" content="Azhemoth: Let the crystals fly past you">
+<meta property="og:description" content="A World of Warcraft boss drill for every role. It takes under a minute in your browser, with nothing to install.">
+<meta property="og:image" content="https://riles22.github.io/boss-drills/azhemoth/rebound/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A moment of the drill, seen from above.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<title>Azhemoth: Let the crystals fly past you | Boss Drills</title>
+<script>{
+const more = (location.search + location.hash).replace(/%2f/gi, '/').split(/[^a-z]+/).filter((id) => ["finder","normal","heroic","mythic","damage","healer","tank"].includes(id));
+const to = ['../../#azhemoth/rebound', ...more].join('/');
+if (new URL(to, location.href).pathname !== location.pathname) {
+try {
+history.replaceState(null, '', to);
+location.reload();
+addEventListener('DOMContentLoaded', () => { document.querySelector('a').href = 'index.html' + location.hash; });
+} catch {
+location.replace(to);
+}
+}
+}</script>
+</head>
+<body>
+<p><a href="../../#azhemoth/rebound">Azhemoth: Let the crystals fly past you</a></p>
+</body>
+</html>

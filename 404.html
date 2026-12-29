@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+LAPvZxxFnj8HTGA9XctyAoD+BJWN3R0dQvVxTB0nsk='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>Boss Drills</title>
+<script>{
+const more = (location.search + location.hash).replace(/%2f/gi, '/').split(/[^a-z]+/).filter((id) => ["finder","normal","heroic","mythic","damage","healer","tank"].includes(id));
+const to = ['/boss-drills/#' + location.pathname.slice(13).toLowerCase().split('/').filter(Boolean).join('/'), ...more].join('/');
+if (new URL(to, location.href).pathname !== location.pathname) {
+try {
+history.replaceState(null, '', to);
+location.reload();
+addEventListener('DOMContentLoaded', () => { document.querySelector('a').href = 'index.html' + location.hash; });
+} catch {
+location.replace(to);
+}
+}
+}</script>
+</head>
+<body>
+<p><a href="/boss-drills/">Go to Boss Drills</a></p>
+</body>
+</html>

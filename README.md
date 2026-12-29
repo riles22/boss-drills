@@ -1,11 +1,11 @@
 # Boss Drills
 
-Short practice drills for World of Warcraft raid bosses, one mechanic at a time. Play them in your browser, with nothing to install:
+Practice World of Warcraft raid mechanics in your browser. Pick a boss and your role, then try one mechanic or run through the fight.
 
-**https://riles22.github.io/boss-drills/**
+**[Choose a boss](https://riles22.github.io/boss-drills/)** · [Try a quick drill for any role](https://riles22.github.io/boss-drills/archaedas/carry/)
 
-Built from the 12.2 test realm and not checked in the raid yet, so details can still change.
+**Preview.** These drills use information from the 12.2 test realm. I haven’t checked them in the live raid yet, so details can still change.
 
-This repo holds only the finished page. Made by riles22.
+This repository holds the finished site. [More WoW tools by riles22](https://github.com/riles22#world-of-warcraft)
 
 World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. This is a fan-made site, not affiliated with or endorsed by Blizzard Entertainment.

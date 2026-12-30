@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KiuFsVfMSfE4j6eFTbFD6Afa/P3L2NCSKaIEJES6JNE='; style-src 'sha256-XsjQ5J/n7WqrToW8YZu59ZdtnEc3w/RoCNPyo7unID0='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NL0y44hxqJkMk/juQXjkrVetjXARMt0BhBJKfIaY3Ec='; style-src 'sha256-hwj/zLZ3k7Kl2H1HgGkBJEu1puJnUnwCQr/J7wW/Lxc='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Short practice drills for World of Warcraft raid bosses, one mechanic at a time. Play them in your browser, with nothing to install.">
 <meta property="og:type" content="website">
@@ -85,6 +85,8 @@ a {
 
 header {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
   justify-content: space-between;
   align-items: baseline;
   padding: 1rem clamp(1rem, 3vw, 2.5rem);
@@ -94,10 +96,22 @@ header a {
   color: var(--soft);
 }
 
+header nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
 header .home {
   color: var(--cream);
   font: 700 1.3rem/1 var(--plan);
   text-decoration: none;
+}
+
+/* On one line on a narrow phone too, or the Start button of a drill would not be in view there. */
+@media (max-width: 419px) {
+  header .more span {
+    display: none;
+  }
 }
 
 noscript p {
@@ -675,6 +689,21 @@ button:hover,
   margin-top: 1rem;
 }
 
+/* What is new, on the page with the updates */
+
+.changes {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.changes li {
+  display: grid;
+  gap: 0.35rem;
+}
+
 table {
   border-collapse: collapse;
   width: 100%;
@@ -967,12 +996,15 @@ thead th {
 <body>
 <header>
 <a class="home" href="#">Boss Drills</a>
-<a class="more" href="#about">About these drills</a>
+<nav>
+<a class="news" href="#updates">Updates</a>
+<a class="more" href="#about">About<span> these drills</span></a>
+</nav>
 </header>
 <main></main>
 <noscript><p>These drills need JavaScript to run.</p></noscript>
 <footer>
-<p>Made by <b>riles22</b> &nbsp;·&nbsp; Boss Drills &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; Version 8f26d2</p>
+<p>Made by <b>riles22</b> &nbsp;·&nbsp; Boss Drills &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; Version 8b9ca6</p>
 <p>Your progress stays in this browser. The page sends nothing anywhere.</p>
 <p>World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. This is a fan-made site, not affiliated with or endorsed by Blizzard Entertainment.</p>
 </footer>
@@ -9514,7 +9546,7 @@ const m33 = (() => {
 
 const about = {
   levels: {
-    finder: 'The staff ties nobody to a circle. It strikes the floor in many places instead, and each one costs 30 of your 100 health. When and where is a guess. The rest plays as on Normal.',
+    finder: 'The arrow marks two players and not four. The staff ties nobody to a circle. It strikes the floor in many places instead, and each one costs 30 of your 100 health. When and where is a guess. The rest plays as on Normal.',
     normal: 'The timing comes from three kills. The drills play the same as on Heroic. In the game, no walls of stars cross the room, and standing in the circle of the staff costs 40 of your 100 health instead of 60.',
     heroic: 'The timing comes from three kills. A blade costs 40 of your 100 health and an arrow 30. In the game, walls of stars cross the room once in every stage. They are in no drill, because raiders say they do little harm here.',
     mythic: 'The timing comes from two pulls that got him down to 8%. Blades and arrows hurt twice as much. Every broken matrix throws shards and leaves a core that someone has to stand on, and walls of stars cross the room at the forge. Most drills have fewer rounds, because each one takes longer.',
@@ -9983,6 +10015,12 @@ const { Chain } = m11;
 const { angleTo, clamp, closestOn, deg, dist, polar, TAU, turnTo } = m2;
 const { assemble, best, calm, elsewhere, fadeHeals, find, free, land, LAYOUTS, mythicWhy, ownCore, shardsGone, shatter, some, standing, stayClear, swapCores, takeCore, turnBoss } = m34;
 
+/** How many are marked. The arrow goes to all of them, so there are just as many links. */
+const MARKED = { finder: 2, normal: 4, heroic: 4, mythic: 4 };
+
+/** Your places in the row, counted from 0: in the `middle` you have two links, and as the `last` one only one. */
+const rowOf = ({ difficulty }) => (MARKED[difficulty] === 2 ? { middle: [0], last: 1 } : { middle: [1, 2], last: 3 });
+
 /** Matrices that your links should break. */
 const NEED = 2;
 
@@ -10005,18 +10043,18 @@ const SHOT = { finder: 30, normal: 30, heroic: 30, mythic: 60 };
 
 // Where everyone stands --------------------------------------------------------------------------
 //
-// `stops` are the places of a shot in order: where it comes from, and then the four who are marked.
+// `stops` are the places of a shot in order: where it comes from, and then everyone who is marked.
 // Link 0 leads to the first of them. `you` is your place in the row, counted from 0.
 
 const over = (stops, link, p, margin = 0) => dist(p, closestOn(stops[link], stops[link + 1], p)) < HALF + margin;
-const yours = (you) => (you < 3 ? [you, you + 1] : [you]);
+const linksOf = (stops) => [...stops.keys()].slice(1).map((i) => i - 1);
+const yours = (stops, you) => linksOf(stops).filter((link) => link === you || link === you + 1);
 
 /** The matrices that your links run over. With `own`, only those that no other link runs over, with some `room`. */
 function under(w, stops, you, own = true, room = 0) {
-  const mine = yours(you);
-  const links = [0, 1, 2, 3];
+  const mine = yours(stops, you);
   const hit = standing(w).filter((ward) => mine.some((link) => over(stops, link, ward, -room)));
-  return own ? hit.filter((ward) => !links.some((link) => !mine.includes(link) && over(stops, link, ward, room))) : hit;
+  return own ? hit.filter((ward) => !linksOf(stops).some((link) => !mine.includes(link) && over(stops, link, ward, room))) : hit;
 }
 
 /** A place a few yards behind a matrix, as seen from somewhere. */
@@ -10030,11 +10068,12 @@ const open = (w, p) => free(w, p) && standing(w).every((ward) => dist(ward, p) >
  */
 function neighbors(w, at, you, single) {
   const { rng } = w;
+  const { last } = rowOf(w);
   const near = rng.shuffle(standing(w).filter((ward) => dist(ward, at) > 4 && dist(ward, at) < 25));
   for (const a of near) {
     for (const b of near) {
       const turn = Math.abs(turnTo(angleTo(at, a), angleTo(at, b)));
-      if (you === 3) {
+      if (you === last) {
         // Both of them on one line.
         const both = dist(b, at) > dist(a, at) + 3 && turn < 1 && dist(a, at) * Math.sin(turn) < HALF - 0.4;
         if (!both && !(single && a === b)) continue;
@@ -10061,7 +10100,7 @@ function onward(w, from, keep) {
   return best(Array.from({ length: 24 }, () => polar(rng.range(8, 20), rng.range(0, TAU), from)).filter(clear), () => rng.next());
 }
 
-/** All five places of a shot, built from yours outward. Null if this one does not work out. */
+/** All places of a shot, built from yours outward. Null if this one does not work out. */
 function build(w, at, you, single) {
   const next = neighbors(w, at, you, single);
   if (!next) return null;
@@ -10069,16 +10108,16 @@ function build(w, at, you, single) {
   stops[you + 1] = at;
   stops[you] = next.before;
   if (next.after) stops[you + 2] = next.after;
-  const mine = standing(w).filter((ward) => yours(you).some((link) => over(stops, link, ward)));
+  const mine = standing(w).filter((ward) => yours(stops, you).some((link) => over(stops, link, ward)));
   for (let i = you - 1; i >= 0; i--) if (!(stops[i] = onward(w, stops[i + 1], mine))) return null;
-  for (let i = you + 3; i <= 4; i++) if (!(stops[i] = onward(w, stops[i - 1], mine))) return null;
+  for (let i = you + 3; i <= rowOf(w).last + 1; i++) if (!(stops[i] = onward(w, stops[i - 1], mine))) return null;
   return stops;
 }
 
 const swap = (stops, i, p) => stops.map((stop, n) => (n === i ? p : stop));
 
 /** Everything that a shot breaks, or may break if someone stands a little beside their place. */
-const hits = (w, stops) => standing(w).filter((ward) => [0, 1, 2, 3].some((link) => over(stops, link, ward, ROOM)));
+const hits = (w, stops) => standing(w).filter((ward) => linksOf(stops).some((link) => over(stops, link, ward, ROOM)));
 
 /** How far the last of the others has to go. */
 const farthest = (w, stops, you) =>
@@ -10110,11 +10149,12 @@ function* plan(w, you) {
   return other;
 }
 
-/** One of your neighbors has to go somewhere else, so that you do too. */
+/** Somebody next to you has to go somewhere else, so that you do too. The place where the arrow starts stays. */
 function moveOn(w, { stops, at }, you) {
   const { rng } = w;
-  const sides = you < 3 ? rng.shuffle([you, you + 2]) : [you];
-  for (let i = 0; i < 400; i++) {
+  const sides = you < rowOf(w).last ? rng.shuffle([you, you + 2]).filter(Boolean) : [you];
+  // The first one has only one neighbor who can move, so that takes longer to find.
+  for (let i = 0; i < (you ? 400 : 2000); i++) {
     const side = sides[i % sides.length];
     const next = polar(rng.range(3, 6), rng.range(0, TAU), at);
     if (!open(w, next)) continue;
@@ -10143,7 +10183,7 @@ function shoot(w, chain, link) {
 
   const { mine, own } = chain;
   const spot = { x: chain.stops[facts.you + 1].x, y: chain.stops[facts.you + 1].y };
-  const last = facts.you === 3;
+  const last = facts.you === rowOf(w).last;
   if (own.length < facts.need) {
     const between = mine.find((ward) => !own.includes(ward));
     w.fail(mine.length >= facts.need ? 'doubled' : 'few', { count: mine.length, last, spot: between ?? spot });
@@ -10154,7 +10194,7 @@ function shoot(w, chain, link) {
 
 /**
  * Constellating Arrow: a shot that jumps from one to the next, over whatever is between them. You are
- * one of the four. `late` lets someone next to you move once more.
+ * one of those who are marked. `late` lets someone next to you move once more.
  */
 function* volley(w, { you, late = false }) {
   const { facts, player, rng } = w;
@@ -10176,7 +10216,8 @@ function* volley(w, { you, late = false }) {
   // Enough to wait for them, see that they stand still, and get to your place.
   const total = clamp(way / RUN + 1.8, TOTAL, MOST);
   const chain = w.add(new Chain({ from: stops[0], people, total, half: HALF, onShot: shoot }));
-  const last = you === 3;
+  const { last: end } = rowOf(w);
+  const last = you === end;
   const one = `From here your ${last ? 'link runs' : 'links run'} over one. That is enough this time.`;
   const text = need < NEED ? one : last ? 'From here your link runs over two.' : 'From here each of your links runs over one.';
   if (need && w.explains(text)) w.hint(text, at, () => chain.state !== 'aim');
@@ -10187,12 +10228,8 @@ function* volley(w, { you, late = false }) {
     if (change) {
       facts.place = change.at;
       const ally = people[change.side - 1];
-      if (ally) {
-        ally.line = change.to;
-        w.send(ally, change.to);
-      } else {
-        chain.from = Object.assign(chain.stops[0], change.to);
-      }
+      ally.line = change.to;
+      w.send(ally, change.to);
     }
   }
   yield () => chain.left < 1.6;
@@ -10201,7 +10238,7 @@ function* volley(w, { you, late = false }) {
   }
   yield () => chain.state === 'fly';
   for (const ally of people) if (ally !== player) ally.line = null;
-  yield () => chain.shots === 4;
+  yield () => chain.shots === people.length;
   facts.place = null;
   yield 0.4;
   yield shardsGone(w);
@@ -10219,6 +10256,7 @@ const arrow = {
     'Wait until the others stand still, then walk until your links run over two matrices that no other link crosses. If you are the last one, you only have one link, and it has to run over both.',
   ],
   levels: {
+    finder: 'Only two players are marked here, not four. If you are the first one, both links are yours: from where the arrow starts to you, and from you to the other player. If you are the second one, only the link between the two of you is.',
     mythic: 'The arrow takes 60 of your 100 health here instead of 30. Every broken matrix throws shards, and someone has to stand on its core when they come back.',
   },
 
@@ -10226,8 +10264,10 @@ const arrow = {
     const { rng } = w;
     const layouts = rng.shuffle(LAYOUTS.lines);
     assemble(w, layouts[0]);
-    const middle = rng.pick([1, 2]);
-    const order = w.difficulty === 'mythic' ? [middle, 3] : [middle, 3, 3 - middle, middle];
+    const { middle: [...places], last } = rowOf(w);
+    const middle = rng.pick(places);
+    const other = places.find((you) => you !== middle) ?? last;
+    const order = w.difficulty === 'mythic' ? [middle, last] : [middle, last, other, middle];
     Object.assign(w.facts, { layouts, order, you: middle, need: NEED, place: null, taken: [] });
   },
 
@@ -10262,7 +10302,7 @@ const arrow = {
     if (chain?.state !== 'aim') return [];
     const { you } = w.facts;
     const count = under(w, chain.stops, you).length;
-    const where = you === 3 ? 'on your link' : 'on your links';
+    const where = you === rowOf(w).last ? 'on your link' : 'on your links';
     return [
       { text: 'The arrow', left: chain.left, total: chain.total },
       { text: count === 1 ? `One matrix ${where}` : `${count || 'No'} matrices ${where}` },
@@ -10274,18 +10314,18 @@ const arrow = {
       title: `Your ${last ? 'link' : 'links'} ${count ? 'broke only one matrix' : 'hit nothing'}`,
       tip: last
         ? 'You were the last one, so there is only one link to you. Look for two matrices behind each other as seen from the one before you, and stand behind both.'
-        : 'One link comes to you and one goes on from you. Stand so that a matrix is between you and each of your neighbors.',
+        : 'One link comes to you and one goes on from you. Stand so that a matrix is between you and the other end of each.',
     }),
     doubled: {
       title: 'Another link was on the same matrix',
-      tip: 'The four links have to clear the room between them. A matrix that is about to break loses its ring, so look for two that still have theirs.',
+      tip: 'The links have to clear the room between them. A matrix that is about to break loses its ring, so look for two that still have theirs.',
     },
     ...mythicWhy,
   },
 
   preview: { seed: 1, at: 10 },
 };
-return { volley, arrow };
+return { rowOf, volley, arrow };
 })();
 
 // src/bosses/eccutus/beams.js
@@ -12070,7 +12110,7 @@ const m41 = (() => {
 const { fullRun, part } = m17;
 const { dist } = m2;
 const { assemble, fadeHeals, FORGE, land, LAYOUTS, some, standing, theBoss, turnBoss } = m34;
-const { arrow, volley: shoot } = m35;
+const { arrow, rowOf, volley: shoot } = m35;
 const { beams, holdLane, openLane, startBeams, takeLanes, watchLanes } = m36;
 const { blade, bringYours, volley: cut } = m37;
 const { dispel, enoughForFour, takeMarks } = m38;
@@ -12186,9 +12226,10 @@ function* bendArrows(w) {
   const { facts, player, rng } = w;
   yield* land(w, { layout: facts.stages[1], marked: carriers(w), seconds: 3 });
   yield 0.4;
-  const middle = rng.pick([1, 2]);
+  const row = rowOf(w);
+  const middle = rng.pick(row.middle);
   // In the last place there is only one link, so not much is left to move.
-  const order = player.role === 'tank' || onMythic(w) ? [middle] : [3, middle];
+  const order = player.role === 'tank' || onMythic(w) ? [middle] : [row.last, middle];
   for (const [i, you] of order.entries()) {
     yield* shoot(w, { you, late: i > 0 });
     if (w.result) return;
@@ -12241,7 +12282,7 @@ const asTank = (own) => ({ ...own, tick: (w, dt) => (watchTanks(w, dt), own.tick
 
 const why = { ...blade.why, ...beams.why, ...arrow.why, ...staff.why };
 const inGame = 'all three stages, and one visit to the forge';
-const finder = 'Nobody is tied to a circle in stage three. The staff strikes the floor in many places instead.';
+const finder = 'The arrow in stage two marks only two players. Nobody is tied to a circle in stage three. The staff strikes the floor in many places instead.';
 const mythic = 'Every broken matrix throws shards, and someone has to stand on its core when they come back. At the forge a wall of stars crosses the room.';
 
 const fullRuns = [
@@ -13937,7 +13978,7 @@ function playRip(w, then) {
 const ripWhy = {
   near: ({ name, yours }) => ({
     title: yours ? `It hit ${name} as well` : `You were hit together with ${name}`,
-    tip: 'Everyone close to a place where he tears the floor open is hit, and it adds up. Until he casts, find a place at the edge where nobody is close to you.',
+    tip: 'Everyone close to a place where he tears the floor open is hit, and on Heroic and Mythic it adds up. Until he casts, find a place at the edge where nobody is close to you.',
   }),
   place: ({ yards }) => ({
     title: `You left a hole ${yards} yards from the edge`,
@@ -14627,6 +14668,7 @@ const about = {
     ['Warning before a blow in a dome', '4\u00a0sec', '4, then 2.5\u00a0sec', '4\u00a0sec'],
     ['Void-Tempered', '90\u00a0sec', 'about 27\u00a0sec', '90\u00a0sec'],
     ['An orb gets through to him', 'the whole raid gets Writhing Madness', 'the run ends', 'the run ends'],
+    ['Width of the beam of an Echo', '10\u00a0yards', '1.8\u00a0yards', '1.8\u00a0yards'],
     ['Blows in the last room', 'one every 7\u00a0sec until he dies', 'six', 'four, or six for tanks'],
     ['The edge of the room slows you', 'for 15\u00a0sec', 'for 4\u00a0sec', 'for 4\u00a0sec'],
     ['From the middle of the room to its edge', 'about 48\u00a0yards', '36\u00a0yards', '36\u00a0yards'],
@@ -15573,7 +15615,7 @@ function* volley(w, { others, fuse = FUSE[w.difficulty] }) {
   if (w.now > 2 && !w.drill.parts) {
     const at = between(facts.aim, facts.next, rng.range(0.46, 0.54));
     w.add(new Mire({ ...at, r: 4, by: 0.5, damage: POOL[w.difficulty], lasts: fuse + 1, settles: 0.5, reason: 'mire' }));
-    if (w.explains('pool')) w.hint('Not in here. Any other place on the line will do.', at, over);
+    if (w.explains('pool')) w.hint('Not in here. Any other place on the line will do, but not right next to an Echo.', at, over);
   }
 
   if (w.teach) {
@@ -15665,11 +15707,11 @@ const echoes = {
     }),
     beam: ({ name }) => ({
       title: `You stood in ${name}'s beam`,
-      tip: 'The dashed lines are the beams of the others. Your place is between your own Echo and the next one, and none of theirs go there.',
+      tip: 'The dashed lines are the beams of the others, and they run through the Echoes at both ends of your line. Your place is between the two, with some room to each of them.',
     }),
     mire: {
       title: 'You stayed in a pool',
-      tip: 'It hurts and slows you for as long as you stand in it. To aim, any place on the line between the two Echoes will do, in front of the pool or behind it.',
+      tip: 'It hurts and slows you for as long as you stand in it. To aim, any place on the line between the two Echoes will do, in front of the pool or behind it, but not right next to an Echo.',
     },
   },
 
@@ -20485,7 +20527,7 @@ const m82 = (() => {
 
 const about = {
   levels: {
-    finder: 'Nobody has logged it, so this comes from the numbers in the game data. The rounds for the cannons do not seem to be there at all, and the stars leave nothing behind.',
+    finder: 'Nobody has logged it, so this comes from the numbers in the game data. There does not seem to be a cache for the rounds of the cannons, so probably nobody has to carry one. The dome is in the data all the same, and it stays for 60 seconds. The stars leave nothing behind.',
     normal: 'The timing comes from four kills. The stars leave no patches, nothing shoots at the carriers, and the dome does not protect him.',
     heroic: 'The timing comes from the only kill in a public log. The stars leave patches that stay, and Winged Horrors spit at the carriers.',
     mythic: 'The timing comes from four tries by two raids, down to 39%. Nobody has logged a kill. The Oracle joins in and throws strands across the dome, and every formation that breaks hurts the whole raid.',
@@ -22081,7 +22123,7 @@ const carry = {
     "The raid needs the Aegisguard before his beam, because it makes the dome. The other carrier's round is named over their head. If they have the dome, or the beam is still far away, bring the one that is left.",
   ],
   levels: {
-    finder: 'There is no cache on Raid Finder, and nobody has to carry anything. This is how it goes on Normal, where nothing shoots at you.',
+    finder: 'There does not seem to be a cache on Raid Finder, so probably nobody has to carry anything. This is how it goes on Normal, where nothing shoots at you.',
     normal: 'Nothing shoots at you here. On Heroic and Mythic a Winged Horror does, and you have to stop behind somebody who takes the orb.',
     mythic: 'Two Winged Horrors spit at you on the way, one after the other. In the fight nobody can use a cache or a cannon twice within five minutes, so everyone gets a turn. Here it is always you. The Titanshell goes together with the dome here, because only that breaks the shield of The Oracle.',
   },
@@ -22803,7 +22845,7 @@ const fullRuns = [
   fullRun('damage', {
     setup,
     inGame,
-    levels: { finder: `${easier} Nobody really has to carry anything on Raid Finder.`, normal: easier, mythic },
+    levels: { finder: `${easier} Probably nobody has to carry anything on Raid Finder.`, normal: easier, mythic },
     lasts: 'about a minute and a half',
     news: 'New here: whatever is left standing or lying around stays in your way. You bring the dome yourself, and a moment later you stand in it.',
     parts: [
@@ -22823,7 +22865,7 @@ const fullRuns = [
   fullRun('healer', {
     setup,
     inGame,
-    levels: { finder: `${easier} Nobody really has to carry anything on Raid Finder.`, normal: easier, mythic },
+    levels: { finder: `${easier} Probably nobody has to carry anything on Raid Finder.`, normal: easier, mythic },
     lasts: 'about a minute and a half',
     news: 'New here: whatever is left standing or lying around stays in your way. You bring the dome yourself, and a moment later you stand in it. The second star is yours.',
     parts: [
@@ -22919,7 +22961,7 @@ const NAME = 'Boss Drills';
 const MAKER = 'riles22';
 
 /** Filled in by `build.mjs`: six letters and digits that change whenever a drill, a text on the page or its look does. */
-const VERSION = '8f26d2';
+const VERSION = '8b9ca6';
 return { NAME, MAKER, VERSION };
 })();
 
@@ -22945,6 +22987,7 @@ const askedIn = (query) => query.replace(/%2f/gi, '/').split(/[^a-z]+/).filter(i
 const linksOf = (root) => ({
   home: () => root ?? '#',
   about: (section) => `${root ?? ''}#${['about', section].filter(Boolean).join('/')}`,
+  updates: () => (root === null ? '#updates' : `${root}updates/`),
   to(boss, ...rest) {
     const all = [boss.id, ...rest.filter(Boolean)];
     if (root === null) return `#${all.join('/')}`;
@@ -22965,6 +23008,7 @@ const ROOT = here?.protocol.startsWith('http') ? new URL('.', here.href).href : 
 const links = linksOf(ROOT);
 const linkHome = links.home;
 const linkToAbout = links.about;
+const linkToUpdates = links.updates;
 const linkTo = links.to;
 
 /**
@@ -22977,7 +23021,7 @@ function readAddress(hash, bosses) {
   const [first, ...rest] = hash.replace(/^#/, '').split('/');
   const boss = bosses.find((b) => b.id === first) ?? null;
   return {
-    page: boss ? 'boss' : first === 'about' ? 'about' : 'home',
+    page: boss ? 'boss' : ['about', 'updates'].includes(first) ? first : 'home',
     boss,
     section: rest[0] ?? null,
     difficulty: rest.find((s) => Object.hasOwn(LEVELS, s)) ?? null,
@@ -22985,7 +23029,7 @@ function readAddress(hash, bosses) {
     drill: (boss && [...boss.drills, ...boss.runs].find((d) => rest.includes(d.id))) ?? null,
   };
 }
-return { ASKED, linksOf, hashOf, ROOT, linkHome, linkToAbout, linkTo, linkToDrill, readAddress };
+return { ASKED, linksOf, hashOf, ROOT, linkHome, linkToAbout, linkToUpdates, linkTo, linkToDrill, readAddress };
 })();
 
 // src/app/el.js
@@ -28442,18 +28486,99 @@ function practice(boss, drill, { difficulty, asked, picked, next, picture, drill
 return { practice };
 })();
 
-// src/app/main.js
+// src/updates.js
 const m120 = (() => {
+
+// What people who come back find under "Updates", the newest day first. Only what somebody who plays here can notice,
+// in their words. `play` leads to the drill or full run that a change is about, with the difficulty if it is only about one.
+// The date is the day on which it goes online.
+
+const UPDATES = [
+  {
+    date: '2026-12-29',
+    changes: [
+      {
+        title: 'Forgewatcher Eccutus: the arrow marks two players on Raid Finder',
+        text: 'It marked four there until now, but the game data says two. So there are only two links, and you are either the first or the second player. The full runs on Raid Finder have it as well. Nothing is different on Normal, Heroic and Mythic.',
+        play: { boss: 'eccutus', drill: 'arrow', difficulty: 'finder' },
+      },
+      {
+        title: 'Keth\'rezar: do not stand right next to an Echo',
+        text: 'In the game its beam is 10 yards wide, much wider than in the drill. So a place that is fine here can be too close to an Echo there. The tips say so now. How you play the drill has not changed.',
+        play: { boss: 'kethrezar', drill: 'echoes' },
+      },
+      {
+        title: 'Links have a name and a picture',
+        text: 'A link to a boss or a drill now comes with its name and a picture, for chats that show them. Links from before still work.',
+      },
+      {
+        title: 'Sounds',
+        text: 'You can hear hits, casts, heals and warnings now. The button in the corner of the room turns that off, and so does the M key. Everything you hear is on the screen as well.',
+      },
+    ],
+  },
+  {
+    date: '2026-12-28',
+    changes: [
+      {
+        title: 'Boss Drills is online',
+        text: 'It starts with 45 drills for seven bosses of The Worldcore and for Noctinaxx in The Gearhold, on every difficulty, and a full run for each role.',
+      },
+    ],
+  },
+];
+return { UPDATES };
+})();
+
+// src/app/updates.js
+const m121 = (() => {
+const { bosses } = m93;
+const { levelName } = m16;
+const { NAME } = m94;
+const { UPDATES } = m120;
+const { linkTo } = m95;
+const { el } = m96;
+
+/** A day in words. It is the same day for everybody, wherever they live. */
+const dayOf = (date) => new Date(date).toLocaleDateString('en-US', { timeZone: 'UTC', dateStyle: 'long' });
+
+function wayTo({ boss: id, drill: name, difficulty }) {
+  const boss = bosses.find((b) => b.id === id);
+  const drill = [...boss.drills, ...boss.runs].find((d) => d.id === name);
+  return el('a', { href: linkTo(boss, difficulty, null, drill.id) }, `Play "${drill.name}"${difficulty ? ` on ${levelName(boss, difficulty)}` : ''}`);
+}
+
+const change = ({ title, text, play }) => el('li', {}, el('h3', {}, title), el('p', {}, text), play && el('p', {}, wayTo(play)));
+
+const day = ({ date, changes }) => [el('h2', {}, el('time', { datetime: date }, dayOf(date))), el('ul.changes', {}, changes.map(change))];
+
+/** What has changed, day by day. */
+function updates() {
+  const node = el(
+    '.about',
+    {},
+    el('h1', {}, 'Updates'),
+    el('p', {}, `What is new on ${NAME}, and which drills have changed. If one that you know is on this page, play it once more before raid night.`),
+    UPDATES.flatMap(day),
+  );
+  return { node, title: 'Updates' };
+}
+return { dayOf, updates };
+})();
+
+// src/app/main.js
+const m122 = (() => {
 const { bosses } = m93;
 const { levelName, LEVELS, PLAYERS, ROLES } = m16;
 const { NAME } = m94;
 const { about, origin } = m97;
-const { hashOf, linkHome, linkTo, linkToAbout, linkToDrill, readAddress, ROOT } = m95;
+const { hashOf, linkHome, linkTo, linkToAbout, linkToDrill, linkToUpdates, readAddress, ROOT } = m95;
 const { copyText, el, report } = m96;
 const { picture } = m98;
 const { practice } = m119;
 const { Stage } = m116;
 const { anyTries, choose, chosen, record } = m117;
+const { updates } = m121;
 
 const suits = (who) => (drill) => !who || drill.roles.includes(who);
 
@@ -28572,6 +28697,7 @@ function list(boss, difficulty, who) {
 
 function open({ page, boss, drill, ...asked }) {
   if (page === 'about') return about(asked.section);
+  if (page === 'updates') return updates();
   if (page === 'home') return home();
   const difficulty = asked.difficulty ?? chosen().difficulty;
   if (!drill) {
@@ -28603,7 +28729,7 @@ let shown = null;
 function wanted() {
   const address = readAddress(ROOT ? hashOf(location.href.slice(ROOT.length).replace(/[?#].*$/, ''), location.search, location.hash) : location.hash, bosses);
   const { page, boss, drill, difficulty, role, section } = address;
-  return { address, link: page === 'about' ? linkToAbout(section) : boss ? linkTo(boss, difficulty, role, drill?.id) : linkHome() };
+  return { address, link: page === 'about' ? linkToAbout(section) : page === 'updates' ? linkToUpdates() : boss ? linkTo(boss, difficulty, role, drill?.id) : linkHome() };
 }
 
 function show() {
@@ -28648,6 +28774,7 @@ function follow(e) {
 
 if (ROOT) {
   document.querySelector('.home').setAttribute('href', linkHome());
+  document.querySelector('.news').setAttribute('href', linkToUpdates());
   document.querySelector('.more').setAttribute('href', linkToAbout());
   addEventListener('click', follow);
 }

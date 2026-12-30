@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NL0y44hxqJkMk/juQXjkrVetjXARMt0BhBJKfIaY3Ec='; style-src 'sha256-hwj/zLZ3k7Kl2H1HgGkBJEu1puJnUnwCQr/J7wW/Lxc='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ojdV5JawHvsSmgMT0L4dGwbzCe1/4NBZNo5bdhfKCDw='; style-src 'sha256-hwj/zLZ3k7Kl2H1HgGkBJEu1puJnUnwCQr/J7wW/Lxc='; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Short practice drills for World of Warcraft raid bosses, one mechanic at a time. Play them in your browser, with nothing to install.">
 <meta property="og:type" content="website">
@@ -1004,7 +1004,7 @@ thead th {
 <main></main>
 <noscript><p>These drills need JavaScript to run.</p></noscript>
 <footer>
-<p>Made by <b>riles22</b> &nbsp;·&nbsp; Boss Drills &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; Version 8b9ca6</p>
+<p>Made by <b>riles22</b> &nbsp;·&nbsp; Boss Drills &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; Version 78a843</p>
 <p>Your progress stays in this browser. The page sends nothing anywhere.</p>
 <p>World of Warcraft and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. This is a fan-made site, not affiliated with or endorsed by Blizzard Entertainment.</p>
 </footer>
@@ -4308,7 +4308,7 @@ const SHELTER = 16;
 const ARM = 5;
 
 /** What a Guardian costs a second, and what its barrier does. */
-const WHIRL = { finder: 25, normal: 25, heroic: 30, mythic: 35 };
+const WHIRL = { finder: 20, normal: 25, heroic: 30, mythic: 35 };
 const BARRIER = 50;
 
 /** Crossings of the edge, by you or the Warder, that the raid can take while one of them is alive. */
@@ -4515,7 +4515,7 @@ const warder = {
     'It stops five yards away from you. Stay in the dark yourself, because the light hurts you while you have access. And keep it out of the circle around Archaedas: in there almost nothing hurts it.',
   ],
   levels: {
-    finder: 'On Raid Finder the Warder has no Resonance and no protection near Archaedas, so all you have to do is hold it. This drill shows how it goes on Normal.',
+    finder: 'On Raid Finder the Warder has no Resonance and no protection near Archaedas, so all you have to do is hold it. This drill shows how it goes on Normal, but a spinning Guardian costs 20 of your 100 health a second and not 25.',
     normal: 'It fills up and runs dry more slowly here, and crossing the edge does not hurt anyone.',
     mythic: 'A spinning Guardian costs 35 of your 100 health a second here instead of 30.',
   },
@@ -22961,7 +22961,7 @@ const NAME = 'Boss Drills';
 const MAKER = 'riles22';
 
 /** Filled in by `build.mjs`: six letters and digits that change whenever a drill, a text on the page or its look does. */
-const VERSION = '8b9ca6';
+const VERSION = '78a843';
 return { NAME, MAKER, VERSION };
 })();
 
@@ -28497,6 +28497,11 @@ const UPDATES = [
   {
     date: '2026-12-29',
     changes: [
+      {
+        title: 'Echo of Archaedas: spinning Guardians hurt less on Raid Finder',
+        text: 'They cost 20 of your 100 health a second there now, as in the game data. Until now it was 25, as on Normal. Tanks meet them in the drill with the Warder and in the full run. Nothing is different on Normal, Heroic and Mythic.',
+        play: { boss: 'archaedas', drill: 'warder', difficulty: 'finder' },
+      },
       {
         title: 'Forgewatcher Eccutus: the arrow marks two players on Raid Finder',
         text: 'It marked four there until now, but the game data says two. So there are only two links, and you are either the first or the second player. The full runs on Raid Finder have it as well. Nothing is different on Normal, Heroic and Mythic.',
